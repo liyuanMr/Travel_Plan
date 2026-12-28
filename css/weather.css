@@ -1,0 +1,315 @@
+/* 天气：顶部实时条、天气 Tab、日行程天气卡、雨雷达按钮 */
+.weather .w.rain {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #075985;
+}
+
+/* 当前天气：亚庇 + 香港 */
+.wx-current-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+.wx-current-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 4px 14px rgba(30, 41, 59, .04);
+  min-width: 0;
+}
+.wx-current-card.wx-missing {
+  color: #94a3b8;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wx-current-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+.wx-current-head b { font-size: 12px; color: #334155; }
+.wx-current-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  min-width: 0;
+}
+.wx-current-main .wx-emoji { font-size: 26px; line-height: 1; flex: none; }
+.wx-current-main .wx-temp { font-size: 25px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.wx-current-main .wx-cond { font-size: 11.5px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-current-meta { font-size: 10px; color: #6b7280; line-height: 1.45; margin-top: 5px; }
+.wx-current-rain {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 5px;
+  line-height: 1.4;
+}
+.wx-current-rain.rain { color: #0369a1; }
+
+.wx-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: #0369a1;
+  margin: 16px 2px 7px;
+}
+.wx-section-title:after { content: ""; flex: 1; height: 1px; background: #dbeafe; }
+
+/* 行程天气时间轴 */
+.wx-slot-groups { display: flex; flex-direction: column; gap: 8px; }
+.wx-slot-group { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+.wx-slot-day {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 9px;
+  background: #f1f5f9;
+  font-size: 10.5px;
+  color: #64748b;
+}
+.wx-slot-day b { font-size: 11.5px; color: #0f172a; }
+.wx-slot-row {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 1px 8px;
+  padding: 7px 9px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #64748b;
+}
+.wx-slot-time {
+  grid-row: 1 / span 3;
+  font-weight: 800;
+  color: #334155;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+}
+.wx-slot-place { grid-column: 2; color: #334155; font-size: 11px; }
+.wx-slot-place b { color: #0f172a; }
+.wx-slot-place span { display: block; font-size: 10px; color: #94a3b8; }
+.wx-slot-cond { grid-column: 2; color: #475569; }
+.wx-slot-rain { grid-column: 2; color: #0369a1; font-weight: 650; }
+
+/* 小时天气：日行程 Tab 内 */
+.wx-chart-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 7px;
+}
+.wx-chart-tabs button {
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  color: #0369a1;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wx-chart-tabs button.active {
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+  color: #fff;
+}
+
+/* 未来 12 小时柱状图 */
+.wx-chart-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #64748b;
+  margin: 0 2px 5px;
+}
+.wx-bars {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 8px 6px;
+  height: 140px;
+  overflow: hidden;
+}
+.wx-bar-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+.wx-bar-track { width: 100%; flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+.wx-bar { width: 70%; max-width: 16px; border-radius: 4px 4px 2px 2px; min-height: 3px; }
+.wx-bar-val { font-size: 8px; color: #64748b; font-weight: 700; }
+.wx-bar-label { font-size: 8px; color: #94a3b8; }
+
+/* 行程日概览卡片 */
+.wx-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+}
+.wx-day-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 9px;
+}
+.wx-day-top {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 10px;
+  color: #64748b;
+}
+.wx-day-top b { font-size: 11px; color: #334155; }
+.wx-day-icon { font-size: 24px; margin: 4px 0 0; }
+.wx-day-cond { font-size: 11px; font-weight: 700; color: #334155; }
+.wx-day-temp { font-size: 12.5px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+.wx-day-meta { display: flex; flex-direction: column; gap: 2px; font-size: 9.5px; color: #64748b; margin-top: 5px; line-height: 1.4; }
+.wx-day-sun { font-size: 9px; color: #94a3b8; margin-top: 5px; line-height: 1.4; }
+
+.wx-note { font-size: 10px; line-height: 1.6; color: #94a3b8; margin-top: 10px; }
+.wx-note a { color: #0369a1; }
+.wx-empty {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.6;
+}
+.wx-stale {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #9f1239;
+  border-radius: 10px;
+  padding: 7px 9px;
+  font-size: 11px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+/* 每一天 Tab 内嵌的天气卡 */
+.day-weather { margin-bottom: 10px; }
+.dw {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 12px;
+  box-shadow: 0 4px 14px rgba(30, 41, 59, .04);
+}
+.dw.dw-loading {
+  font-size: 11px;
+  color: #64748b;
+  background: #fbf7ef;
+  border-style: dashed;
+  box-shadow: none;
+}
+.dw-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+.dw-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dw-title b { font-size: 12.5px; color: #0f172a; }
+.dw-title span { font-size: 10px; color: #94a3b8; }
+.dw-cond { text-align: right; font-size: 11.5px; color: #334155; white-space: nowrap; }
+.dw-cond b { display: block; font-size: 12px; color: #0f172a; margin-top: 1px; }
+.dw-summary {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #475569;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 6px 8px;
+  margin-top: 8px;
+}
+.dw-summary b { color: #0369a1; }
+.dw-bars-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9.5px;
+  color: #94a3b8;
+  margin: 9px 0 4px;
+}
+.dw-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 58px;
+  padding: 4px 6px 2px;
+  background: #fff;
+  border: 1px solid #eef2f7;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dw-bar-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+  gap: 2px;
+}
+.dw-bar-track {
+  width: 100%;
+  height: 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.dw-bar {
+  width: 72%;
+  max-width: 8px;
+  border-radius: 2px 2px 1px 1px;
+  min-height: 2px;
+}
+.dw-bar-label { font-size: 8px; color: #94a3b8; height: 10px; line-height: 10px; }
+.dw-bars-note { font-size: 9px; color: #94a3b8; margin-top: 4px; }
+.dw-night { font-size: 10.5px; color: #475569; margin-top: 7px; line-height: 1.45; }
+.dw-night b { color: #0369a1; }
+.dw-foot { font-size: 9px; color: #94a3b8; margin-top: 7px; line-height: 1.45; }
+
+/* 雨雷达按钮 */
+.radar-toggle {
+  margin-top: 10px;
+  margin-right: 10px;
+  border: 0;
+  background: rgba(255, 253, 248, .96);
+  color: #0f2e2a;
+  border-radius: 999px;
+  padding: 7px 11px;
+  font-size: 11px;
+  font-weight: 750;
+  box-shadow: 0 4px 14px rgba(30, 41, 59, .15);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.radar-toggle.active { background: #0ea5e9; color: #fff; }
+
+@media (max-width: 860px) {
+  .wx-bars { height: 125px; }
+  .radar-toggle { margin-top: 8px; margin-right: 8px; font-size: 10.5px; padding: 6px 9px; }
+}
