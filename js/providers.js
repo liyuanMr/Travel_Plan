@@ -2,9 +2,11 @@
  * 地图底图与导航链接配置（与地图逻辑分离）
  * 说明：
  * - Google / 高德使用公开瓦片地址，不需要 API Key，但需要联网；
+ * - 「卫星」为 Google 卫星混合图（lyrs=y），卫星影像上叠加道路与地名标注；
  * - 海外地图使用 WGS84 坐标，点位与 Google / OSM 对齐；
  * - 高德海外底图与点位可能有少量偏移，精确导航请用弹窗里的链接；
- * - Google 瓦片在国内可能无法加载，map.js 会自动切换到高德。
+ * - Google 瓦片在国内可能无法加载，map.js 会自动切换到高德；
+ *   到马来西亚后 Google 可正常加载，标注最全，建议优先使用 Google / 卫星。
  */
 (function () {
   const MAP_PROVIDERS = {
@@ -43,17 +45,15 @@
         });
       }
     },
-    esri: {
+    gsat: {
       label: '卫星',
-      title: 'Esri 卫星',
+      title: 'Google 卫星（带地名标注）',
       create: function () {
-        return L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-          {
-            maxZoom: 19,
-            attribution: 'Tiles &copy; Esri'
-          }
-        );
+        return L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+          maxZoom: 20,
+          attribution: '&copy; Google'
+        });
       }
     }
   };

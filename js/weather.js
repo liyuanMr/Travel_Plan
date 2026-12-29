@@ -1,9 +1,10 @@
 /**
- * 实时天气层：
+ * 实时天气层（Vue 3）：
  * - Open-Meteo：香港 / 亚庇 / 东姑阿都拉曼海洋公园 三地当前天气、15 分钟降水、逐小时概率、行程日预报
  * - 每个日行程 Tab 内直接显示当天 24 小时降雨概率 + 预计有雨时段
  * - 天气 Tab 提供“哪一天 / 什么时间 / 地点 / 活动”的行程天气时间轴
  * - RainViewer：地图右上角「雨雷达」回波
+ * 注册组件：<weather-live> / <weather-panel> / <day-weather>
  * 对外暴露 window.KKWeather。
  */
 (function () {
@@ -74,7 +75,14 @@
   };
 
   const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-  const state = { data: {}, errors: {}, loading: false, updated: 0, chartCity: 'kk' };
+
+  let store = null;
+  function getStore() {
+    if (!store) {
+      store = window.Vue.reactive({ data: {}, errors: {}, loading: false, updated: 0, chartCity: 'kk' });
+    }
+    return store;
+  }
 
   function wmo(code) {
     return WMO[code] || { label: '天气', emoji: '🌡️' };
@@ -193,19 +201,23 @@
       return {
         isRain: true,
         short: (isNow ? '正在下雨 ' : '下一场雨 ') + fmtMs(w.start) + '–' + fmtMs(w.end),
-        html: '<div class="wx-rain-title">' + (isNow ? '现在正在下' : '下一场雨') + ' · ' + fmtMs(w.start) + '–' + fmtMs(w.end) + '</div>' +
-          '<div class="wx-rain-desc">15 分钟降水最大 <b>' + w.max.toFixed(2) + ' mm</b>（约' + level + '）；这是模型降水预报，不是雷达实测。</div>',
-        windows: windows
+        title: (isNow ? '现在正在下' : '下一场雨') + ' · ' + fmtMs(w.start) + '–' + fmtMs(w.end),
+        desc: '15 分钟降水最大 <b>' + w.max.toFixed(2) + ' mm</b>（约' + level + '）；这是模型降水预报，不是雷达实测。'
       };
     }
 
-    let html = '<div class="wx-rain-title">未来 12 小时没有明显降水</div>';
+    let desc;
     if (maxHour.prob >= 40) {
-      html += '<div class="wx-rain-desc">但最高降雨概率约 <b>' + pct(maxHour.prob) + '%</b>（' + fmtTime(maxHour.time) + '），带把伞更稳。</div>';
+      desc = '但最高降雨概率约 <b>' + pct(maxHour.prob) + '%</b>（' + fmtTime(maxHour.time) + '），带把伞更稳。';
     } else {
-      html += '<div class="wx-rain-desc">当前模型没有报出明显雨带；海岛/山区仍可能有局地阵雨。</div>';
+      desc = '当前模型没有报出明显雨带；海岛/山区仍可能有局地阵雨。';
     }
-    return { isRain: false, short: '未来 12h 无明显降水', html: html, windows: windows };
+    return {
+      isRain: false,
+      short: '未来 12h 无明显降水',
+      title: '未来 12 小时没有明显降水',
+      desc: desc
+    };
   }
 
   function dayHours(d, date) {
@@ -277,230 +289,288 @@
     return windows;
   }
 
-  function currentCardHTML(cityKey) {
+  /* ---------------- 视图数据 ---------------- */
+
+  function currentInfo(cityKey) {
+    const s = getStore();
     const loc = LOCATIONS[cityKey];
-    const d = state.data[cityKey];
+    const d = s.data[cityKey];
     if (!d) {
-      return '<div class="wx-current-card wx-missing"><b>' + loc.name + '</b><span>' +
-        (state.errors[cityKey] ? '天气获取失败' : '加载中…') + '</span></div>';
+      return {
+        missing: true,
+        name: loc.name,
+        text: s.errors[cityKey] ? '天气获取失败' : '加载中…'
+      };
     }
     const c = d.current;
     const info = wmo(c.weather_code);
-    const rain = nextRainInfo(d);
-    return '<div class="wx-current-card">' +
-      '<div class="wx-current-head"><b>' + loc.name + '</b><span>更新于 ' + c.time.slice(5,7) + '/' + c.time.slice(8,10) + ' ' + fmtTime(c.time) + '</span></div>' +
-      '<div class="wx-current-main"><span class="wx-emoji">' + info.emoji + '</span><span class="wx-temp">' + c.temperature_2m + '°</span><span class="wx-cond">' + info.label + '</span></div>' +
-      '<div class="wx-current-meta">体感 ' + c.apparent_temperature + '° · 湿度 ' + c.relative_humidity_2m + '% · 风 ' + c.wind_speed_10m + ' km/h</div>' +
-      '<div class="wx-current-rain ' + (rain.isRain ? 'rain' : '') + '">' + rain.short + '</div>' +
-    '</div>';
+    return {
+      missing: false,
+      name: loc.name,
+      updated: c.time.slice(5, 7) + '/' + c.time.slice(8, 10) + ' ' + fmtTime(c.time),
+      emoji: info.emoji,
+      temp: c.temperature_2m,
+      cond: info.label,
+      meta: '体感 ' + c.apparent_temperature + '° · 湿度 ' + c.relative_humidity_2m + '% · 风 ' + c.wind_speed_10m + ' km/h',
+      rain: nextRainInfo(d)
+    };
   }
 
-  function dayBarsHTML(d, date) {
-    const hours = dayHours(d, date);
-    if (!hours.length) return '';
-    return '<div class="dw-bars-label"><span>24 小时降雨概率</span></div>' +
-      '<div class="dw-bars">' + hours.map(function (h) {
-        const height = Math.max(3, Math.round(h.prob));
-        const color = h.prob >= 60 ? '#0ea5e9' : (h.prob >= 30 ? '#7dd3fc' : '#cbd5e1');
-        const label = h.hour % 3 === 0 ? String(h.hour) : '';
-        return '<div class="dw-bar-col" title="' + pad2(h.hour) + ':00 降雨概率 ' + pct(h.prob) + '% · 降水 ' + h.precip + 'mm · ' + h.temp + '°C">' +
-          '<div class="dw-bar-track"><div class="dw-bar" style="height:' + height + '%;background:' + color + '"></div></div>' +
-          '<span class="dw-bar-label">' + label + '</span></div>';
-      }).join('') + '</div>';
-  }
-
-  function dayWeatherHTML(dayKey) {
+  function dayWeatherInfo(dayKey) {
+    const s = getStore();
     const cfg = DAY_WEATHER[dayKey];
-    if (!cfg) return '';
-    const d = state.data[cfg.city];
+    if (!cfg) return null;
+    const d = s.data[cfg.city];
     if (!d) {
-      const err = state.errors[cfg.city];
-      return '<div class="dw dw-loading">' + dateLabel(cfg.date) + ' ' + cfg.cityLabel + ' 的天气' +
-        (err ? '获取失败：' + err : '加载中…') + '</div>';
+      const err = s.errors[cfg.city];
+      return {
+        loading: true,
+        text: dateLabel(cfg.date) + ' ' + cfg.cityLabel + ' 的天气' + (err ? '获取失败：' + err : '加载中…')
+      };
     }
     const di = d.daily.time.indexOf(cfg.date);
-    if (di < 0) return '<div class="dw dw-loading">' + dateLabel(cfg.date) + ' 暂无预报数据</div>';
+    if (di < 0) return { loading: true, text: dateLabel(cfg.date) + ' 暂无预报数据' };
     const info = wmo(d.daily.weather_code[di]);
-    const high = d.daily.temperature_2m_max[di];
-    const low = d.daily.temperature_2m_min[di];
-    const maxProb = d.daily.precipitation_probability_max[di];
-    const precipSum = d.daily.precipitation_sum[di];
     const windows = dayRainWindows(d, cfg.date);
     const rainText = windows.length
       ? '预计有雨 ' + windows.map(function (w) { return fmtHour(w.start) + '–' + fmtHour(w.end); }).join('、')
       : '无明显降水';
 
-    let night = '';
+    let night = null;
     if (cfg.nightCity) {
-      const nd = state.data[cfg.nightCity];
+      const nd = s.data[cfg.nightCity];
       const ns = nd ? hourStats(nd, cfg.date, 18, 21) : null;
-      if (ns) {
-        night = '<div class="dw-night">晚上市区 18–21 点 <b>' + pct(ns.maxProb) + '%</b></div>';
-      }
+      if (ns) night = pct(ns.maxProb);
     }
 
-    return '<div class="dw">' +
-      '<div class="dw-head">' +
-        '<div class="dw-title"><b>' + dateLabel(cfg.date) + ' · ' + cfg.cityLabel + '</b><span>' + cfg.area + '</span></div>' +
-        '<div class="dw-cond">' + info.emoji + ' ' + info.label + ' <b>' + low + '–' + high + '°C</b></div>' +
-      '</div>' +
-      '<div class="dw-summary">雨 <b>' + pct(maxProb) + '%</b> · ' + precipSum + 'mm · ' + rainText + '</div>' +
-      dayBarsHTML(d, cfg.date) + night +
-    '</div>';
+    const bars = dayHours(d, cfg.date).map(function (h) {
+      return {
+        hour: h.hour,
+        label: h.hour % 3 === 0 ? String(h.hour) : '',
+        height: Math.max(3, Math.round(h.prob)),
+        color: h.prob >= 60 ? '#0ea5e9' : (h.prob >= 30 ? '#7dd3fc' : '#cbd5e1'),
+        tip: pad2(h.hour) + ':00 降雨概率 ' + pct(h.prob) + '% · 降水 ' + h.precip + 'mm · ' + h.temp + '°C'
+      };
+    });
+
+    return {
+      loading: false,
+      title: dateLabel(cfg.date) + ' · ' + cfg.cityLabel,
+      area: cfg.area,
+      emoji: info.emoji,
+      cond: info.label,
+      low: d.daily.temperature_2m_min[di],
+      high: d.daily.temperature_2m_max[di],
+      maxProb: pct(d.daily.precipitation_probability_max[di]),
+      precipSum: d.daily.precipitation_sum[di],
+      rainText: rainText,
+      night: night,
+      bars: bars
+    };
   }
 
-  function slotRowHTML(slot) {
-    const d = state.data[slot.city];
-    if (!d) return '';
-    const stats = hourStats(d, slot.date, slot.start, slot.end);
-    if (!stats) return '';
-    const info = wmo(stats.code);
-    return '<div class="wx-slot-row">' +
-      '<div class="wx-slot-time">' + fmtHour(slot.start) + '–' + fmtHour(slot.end) + '</div>' +
-      '<div class="wx-slot-place"><b>' + slot.place + '</b><span>' + LOCATIONS[slot.city].name + ' · ' + slot.activity + '</span></div>' +
-      '<div class="wx-slot-cond">' + info.emoji + ' ' + info.label + ' <b>' + stats.minTemp + '–' + stats.maxTemp + '°</b></div>' +
-      '<div class="wx-slot-rain">雨 ' + pct(stats.maxProb) + '%' + (stats.maxPrecip > 0 ? ' · ' + stats.maxPrecip + 'mm' : '') + '</div>' +
-    '</div>';
-  }
-
-  function itineraryWeatherHTML() {
-    return '<div class="wx-slot-groups">' + DAY_ORDER.map(function (dayKey) {
+  function itineraryGroups() {
+    const s = getStore();
+    return DAY_ORDER.map(function (dayKey) {
       const cfg = DAY_WEATHER[dayKey];
-      const slots = SLOTS.filter(function (s) { return s.day === dayKey; });
-      return '<div class="wx-slot-group">' +
-        '<div class="wx-slot-day"><b>' + cfg.label + ' · ' + dateLabel(cfg.date) + '</b><span>' + cfg.cityLabel + ' · ' + cfg.area + '</span></div>' +
-        slots.map(slotRowHTML).join('') +
-      '</div>';
-    }).join('') + '</div>';
+      const slots = SLOTS.filter(function (slot) { return slot.day === dayKey; }).map(function (slot) {
+        const d = s.data[slot.city];
+        if (!d) return null;
+        const stats = hourStats(d, slot.date, slot.start, slot.end);
+        if (!stats) return null;
+        const info = wmo(stats.code);
+        return {
+          time: fmtHour(slot.start) + '–' + fmtHour(slot.end),
+          place: slot.place,
+          sub: LOCATIONS[slot.city].name + ' · ' + slot.activity,
+          cond: info.emoji + ' ' + info.label,
+          temp: stats.minTemp + '–' + stats.maxTemp + '°',
+          rain: '雨 ' + pct(stats.maxProb) + '%' + (stats.maxPrecip > 0 ? ' · ' + stats.maxPrecip + 'mm' : '')
+        };
+      }).filter(Boolean);
+      return {
+        key: dayKey,
+        label: cfg.label,
+        date: dateLabel(cfg.date),
+        cityLabel: cfg.cityLabel,
+        area: cfg.area,
+        slots: slots
+      };
+    });
   }
 
-  function dayCardsHTML() {
-    return '<div class="wx-days">' + DAY_ORDER.map(function (dayKey) {
-      const cfg = DAY_WEATHER[dayKey];
-      const d = state.data[cfg.city];
-      if (!d) return '';
-      const di = d.daily.time.indexOf(cfg.date);
-      if (di < 0) return '';
-      const info = wmo(d.daily.weather_code[di]);
-      return '<div class="wx-day-card">' +
-        '<div class="wx-day-top"><b>' + cfg.label + ' · ' + dateLabel(cfg.date) + '</b><span>' + cfg.cityLabel + '</span></div>' +
-        '<div class="wx-day-icon">' + info.emoji + '</div>' +
-        '<div class="wx-day-cond">' + info.label + '</div>' +
-        '<div class="wx-day-temp">' + d.daily.temperature_2m_min[di] + '° – ' + d.daily.temperature_2m_max[di] + '°</div>' +
-        '<div class="wx-day-meta"><span>降雨概率最高 ' + pct(d.daily.precipitation_probability_max[di]) + '%</span>' +
-          '<span>降水 ' + d.daily.precipitation_sum[di] + ' mm</span>' +
-          '<span>风 ' + d.daily.wind_speed_10m_max[di] + ' km/h</span></div>' +
-        '<div class="wx-day-sun">日出 ' + fmtTime(d.daily.sunrise[di]) + ' · 日落 ' + fmtTime(d.daily.sunset[di]) + '</div>' +
-      '</div>';
-    }).join('') + '</div>';
-  }
-
-  function barsHTML(d) {
+  function futureHours() {
+    const s = getStore();
+    const d = s.data[s.chartCity];
+    if (!d) return null;
     const hours = nextHours(d, 12);
     const maxP = Math.max.apply(null, hours.map(function (h) { return h.prob; }).concat([0]));
-    return '<div class="wx-chart-head"><span>未来 12 小时 · ' + LOCATIONS[state.chartCity].name + '</span><span>最高 ' + pct(maxP) + '%</span></div>' +
-      '<div class="wx-bars">' + hours.map(function (h) {
-        const height = Math.max(4, Math.round((h.prob / 100) * 100));
-        const color = h.prob >= 60 ? '#0ea5e9' : (h.prob >= 30 ? '#7dd3fc' : '#cbd5e1');
-        return '<div class="wx-bar-col" title="' + fmtTime(h.time) + ' 降雨概率 ' + pct(h.prob) + '% · 降水 ' + h.precip + 'mm · 风 ' + h.wind + 'km/h">' +
-          '<div class="wx-bar-track"><div class="wx-bar" style="height:' + height + '%;background:' + color + '"></div></div>' +
-          '<div class="wx-bar-val">' + pct(h.prob) + '</div>' +
-          '<div class="wx-bar-label">' + fmtTime(h.time).slice(0, 2) + '</div>' +
-        '</div>';
-      }).join('') + '</div>';
+    return {
+      city: LOCATIONS[s.chartCity].name,
+      maxP: pct(maxP),
+      bars: hours.map(function (h) {
+        return {
+          height: Math.max(4, Math.round((h.prob / 100) * 100)),
+          color: h.prob >= 60 ? '#0ea5e9' : (h.prob >= 30 ? '#7dd3fc' : '#cbd5e1'),
+          val: pct(h.prob),
+          label: fmtTime(h.time).slice(0, 2),
+          tip: fmtTime(h.time) + ' 降雨概率 ' + pct(h.prob) + '% · 降水 ' + h.precip + 'mm · 风 ' + h.wind + 'km/h'
+        };
+      })
+    };
   }
 
-  function chartTabsHTML() {
-    return '<div class="wx-chart-tabs">' +
-      '<button type="button" data-chart-city="kk" class="' + (state.chartCity === 'kk' ? 'active' : '') + '">亚庇</button>' +
-      '<button type="button" data-chart-city="hk" class="' + (state.chartCity === 'hk' ? 'active' : '') + '">香港</button>' +
-      '</div>';
-  }
+  /* ---------------- Vue 组件 ---------------- */
 
-  function weatherHTML() {
-    const kk = state.data.kk;
-    const hk = state.data.hk;
-    if (!kk && !hk) {
-      if (state.errors.kk || state.errors.hk) {
-        return '<div class="wx-empty">天气获取失败：' + (state.errors.kk || state.errors.hk) + '<br>请检查网络（Open-Meteo 可能被当前网络拦截），或稍后刷新。</div>';
+  const WeatherLive = {
+    emits: ['open-weather'],
+    computed: {
+      kk: function () { return getStore().data.kk; },
+      hk: function () { return getStore().data.hk; },
+      kkCond: function () { return this.kk ? wmo(this.kk.current.weather_code).label : ''; },
+      hkCond: function () { return this.hk ? wmo(this.hk.current.weather_code).label : ''; },
+      time: function () {
+        const s = getStore();
+        const latest = (s.data.kk && s.data.kk.current.time) || (s.data.hk && s.data.hk.current.time) || '';
+        return fmtTime(latest);
+      },
+      hasError: function () {
+        const s = getStore();
+        return !!(s.errors.kk || s.errors.hk);
       }
-      return '<div class="wx-empty">正在获取香港 / 亚庇 / 海岛实时天气与 15 分钟降水…</div>';
-    }
+    },
+    template: `
+<div class="weather" title="查看天气详情" @click="$emit('open-weather')">
+  <template v-if="kk || hk">
+    <span class="w" v-if="kk">亚庇 <em>{{ kk.current.temperature_2m }}°</em> {{ kkCond }}</span>
+    <span class="w" v-if="hk">香港 <em>{{ hk.current.temperature_2m }}°</em> {{ hkCond }}</span>
+    <span class="note">{{ time }}</span>
+  </template>
+  <span class="note" v-else-if="hasError">天气获取失败</span>
+  <span class="note" v-else>天气加载中…</span>
+</div>`
+  };
 
-    const stale = (state.errors.kk || state.errors.hk)
-      ? '<div class="wx-stale">部分城市刷新失败：' + [state.errors.kk ? '亚庇' : '', state.errors.hk ? '香港' : ''].filter(Boolean).join('、') + '；显示上次数据。</div>'
-      : '';
+  const DayWeather = {
+    props: { day: { type: String, default: '' } },
+    computed: {
+      info: function () { return dayWeatherInfo(this.day); }
+    },
+    template: `
+<div class="day-weather">
+  <template v-if="info">
+    <div v-if="info.loading" class="dw dw-loading">{{ info.text }}</div>
+    <div v-else class="dw">
+      <div class="dw-head">
+        <div class="dw-title"><b>{{ info.title }}</b><span>{{ info.area }}</span></div>
+        <div class="dw-cond">{{ info.emoji }} {{ info.cond }} <b>{{ info.low }}–{{ info.high }}°C</b></div>
+      </div>
+      <div class="dw-summary">雨 <b>{{ info.maxProb }}%</b> · {{ info.precipSum }}mm · {{ info.rainText }}</div>
+      <template v-if="info.bars.length">
+        <div class="dw-bars-label"><span>24 小时降雨概率</span></div>
+        <div class="dw-bars">
+          <div class="dw-bar-col" v-for="(b, i) in info.bars" :key="i" :title="b.tip">
+            <div class="dw-bar-track"><div class="dw-bar" :style="{ height: b.height + '%', background: b.color }"></div></div>
+            <span class="dw-bar-label">{{ b.label }}</span>
+          </div>
+        </div>
+      </template>
+      <div class="dw-night" v-if="info.night !== null">晚上市区 18–21 点 <b>{{ info.night }}%</b></div>
+    </div>
+  </template>
+</div>`
+  };
 
-    return stale +
-      '<div class="wx-current-grid">' + currentCardHTML('kk') + currentCardHTML('hk') + '</div>' +
-      '<div class="wx-section-title">行程天气</div>' +
-      itineraryWeatherHTML() +
-      '<div class="wx-section-title">未来 12 小时</div>' +
-      chartTabsHTML() +
-      (state.data[state.chartCity] ? barsHTML(state.data[state.chartCity]) : '<div class="wx-empty">暂无数据</div>') +
-      '<div class="wx-note">Open-Meteo · 非官方预警 · 雨雷达在右上角</div>';
-  }
+  const WeatherPanel = {
+    computed: {
+      store: function () { return getStore(); },
+      hasAny: function () { const s = this.store; return !!(s.data.kk || s.data.hk); },
+      errorText: function () { const s = this.store; return s.errors.kk || s.errors.hk || ''; },
+      staleText: function () {
+        const s = this.store;
+        return [s.errors.kk ? '亚庇' : '', s.errors.hk ? '香港' : ''].filter(Boolean).join('、');
+      },
+      updatedText: function () {
+        const s = this.store;
+        if (!s.updated) return '';
+        const d = new Date(s.updated);
+        return '更新于 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      },
+      groups: function () { return itineraryGroups(); },
+      future: function () { return futureHours(); }
+    },
+    methods: {
+      card: function (key) { return currentInfo(key); },
+      setChartCity: function (key) { this.store.chartCity = key; },
+      refresh: function () { fetchWeather(); }
+    },
+    template: `
+<div class="weather-panel">
+  <div class="wx-toolbar">
+    <span class="wx-updated">{{ updatedText }}</span>
+    <button type="button" class="wx-refresh" :disabled="store.loading" @click="refresh">{{ store.loading ? '刷新中…' : '↻ 刷新天气' }}</button>
+  </div>
+  <template v-if="hasAny">
+    <div class="wx-stale" v-if="staleText">部分城市刷新失败：{{ staleText }}；显示上次数据。</div>
+    <div class="wx-current-grid">
+      <div v-for="key in ['kk', 'hk']" :key="key" class="wx-current-card" :class="{ 'wx-missing': card(key).missing }">
+        <template v-if="card(key).missing">
+          <b>{{ card(key).name }}</b><span>{{ card(key).text }}</span>
+        </template>
+        <template v-else>
+          <div class="wx-current-head"><b>{{ card(key).name }}</b><span>更新于 {{ card(key).updated }}</span></div>
+          <div class="wx-current-main">
+            <span class="wx-emoji">{{ card(key).emoji }}</span>
+            <span class="wx-temp">{{ card(key).temp }}°</span>
+            <span class="wx-cond">{{ card(key).cond }}</span>
+          </div>
+          <div class="wx-current-meta">{{ card(key).meta }}</div>
+          <div class="wx-current-rain" :class="{ rain: card(key).rain.isRain }"
+               :title="card(key).rain.title + '：' + card(key).rain.desc.replace(/<[^>]+>/g, '')">{{ card(key).rain.short }}</div>
+        </template>
+      </div>
+    </div>
+    <div class="wx-section-title">行程天气</div>
+    <div class="wx-slot-groups">
+      <div class="wx-slot-group" v-for="g in groups" :key="g.key">
+        <div class="wx-slot-day"><b>{{ g.label }} · {{ g.date }}</b><span>{{ g.cityLabel }} · {{ g.area }}</span></div>
+        <div class="wx-slot-row" v-for="(s, i) in g.slots" :key="i">
+          <div class="wx-slot-time">{{ s.time }}</div>
+          <div class="wx-slot-place"><b>{{ s.place }}</b><span>{{ s.sub }}</span></div>
+          <div class="wx-slot-cond">{{ s.cond }} <b>{{ s.temp }}</b></div>
+          <div class="wx-slot-rain">{{ s.rain }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="wx-section-title">未来 12 小时</div>
+    <div class="wx-chart-tabs">
+      <button type="button" data-chart-city="kk" :class="{ active: store.chartCity === 'kk' }" @click="setChartCity('kk')">亚庇</button>
+      <button type="button" data-chart-city="hk" :class="{ active: store.chartCity === 'hk' }" @click="setChartCity('hk')">香港</button>
+    </div>
+    <template v-if="future">
+      <div class="wx-chart-head"><span>未来 12 小时 · {{ future.city }}</span><span>最高 {{ future.maxP }}%</span></div>
+      <div class="wx-bars">
+        <div class="wx-bar-col" v-for="(b, i) in future.bars" :key="i" :title="b.tip">
+          <div class="wx-bar-track"><div class="wx-bar" :style="{ height: b.height + '%', background: b.color }"></div></div>
+          <div class="wx-bar-val">{{ b.val }}</div>
+          <div class="wx-bar-label">{{ b.label }}</div>
+        </div>
+      </div>
+    </template>
+    <div class="wx-empty" v-else>暂无数据</div>
+    <div class="wx-note">Open-Meteo · 非官方预警 · 雨雷达在右上角</div>
+  </template>
+  <div class="wx-empty" v-else-if="errorText">天气获取失败：{{ errorText }}<br>请检查网络（Open-Meteo 可能被当前网络拦截），或稍后刷新。</div>
+  <div class="wx-empty" v-else>正在获取香港 / 亚庇 / 海岛实时天气与 15 分钟降水…</div>
+</div>`
+  };
 
-  function bindWeatherEvents() {
-    const btn = document.getElementById('wx-refresh');
-    if (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        fetchWeather();
-      });
-    }
-    document.querySelectorAll('[data-chart-city]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.chartCity = b.dataset.chartCity;
-        renderWeatherPanel();
-      });
-    });
-  }
-
-  function renderHeader() {
-    const el = document.getElementById('weather-live');
-    if (!el || (!state.data.kk && !state.data.hk)) return;
-    const chips = [];
-    if (state.data.kk) {
-      const c = state.data.kk.current;
-      chips.push('<span class="w">亚庇 <em>' + c.temperature_2m + '°</em> ' + wmo(c.weather_code).label + '</span>');
-    }
-    if (state.data.hk) {
-      const c = state.data.hk.current;
-      chips.push('<span class="w">香港 <em>' + c.temperature_2m + '°</em> ' + wmo(c.weather_code).label + '</span>');
-    }
-    const latest = (state.data.kk && state.data.kk.current.time) || (state.data.hk && state.data.hk.current.time) || '';
-    chips.push('<span class="note">' + fmtTime(latest) + '</span>');
-    el.innerHTML = chips.join('');
-  }
-
-  function renderWeatherPanel() {
-    const el = document.getElementById('weather-panel');
-    if (!el) return;
-    el.innerHTML = weatherHTML();
-    bindWeatherEvents();
-  }
-
-  function renderDayCards() {
-    document.querySelectorAll('[data-day-weather]').forEach(function (el) {
-      el.innerHTML = dayWeatherHTML(el.getAttribute('data-day-weather'));
-    });
-  }
-
-  function renderDay(dayKey) {
-    const el = document.querySelector('[data-day-weather="' + dayKey + '"]');
-    if (el) el.innerHTML = dayWeatherHTML(dayKey);
-  }
-
-  function renderAll() {
-    renderHeader();
-    renderWeatherPanel();
-    renderDayCards();
-  }
+  /* ---------------- 获取与初始化 ---------------- */
 
   function fetchWeather() {
-    if (state.loading) return;
-    state.loading = true;
+    const s = getStore();
+    if (s.loading) return;
+    s.loading = true;
     const keys = Object.keys(LOCATIONS);
     Promise.all(keys.map(function (key) {
       return fetch(apiUrl(LOCATIONS[key]), { cache: 'no-store' })
@@ -509,26 +579,22 @@
           return r.json();
         })
         .then(function (data) {
-          state.data[key] = data;
-          state.errors[key] = '';
+          s.data[key] = data;
+          s.errors[key] = '';
         })
         .catch(function (err) {
-          state.errors[key] = String((err && err.message) || err);
+          s.errors[key] = String((err && err.message) || err);
         });
     })).then(function () {
-      state.loading = false;
-      state.updated = Date.now();
-      renderAll();
+      s.loading = false;
+      s.updated = Date.now();
     });
   }
 
-  function render() {
-    renderHeader();
-    renderWeatherPanel();
-    renderDayCards();
-  }
-
+  let started = false;
   function init() {
+    if (started) return;
+    started = true;
     fetchWeather();
     setInterval(fetchWeather, 10 * 60 * 1000);
   }
@@ -653,9 +719,13 @@
   }
 
   window.KKWeather = {
+    install: function (app) {
+      getStore();
+      app.component('weather-live', WeatherLive);
+      app.component('weather-panel', WeatherPanel);
+      app.component('day-weather', DayWeather);
+    },
     init: init,
-    render: render,
-    renderDay: renderDay,
     fetchWeather: fetchWeather,
     initMapControl: initMapControl
   };

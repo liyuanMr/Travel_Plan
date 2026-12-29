@@ -17,6 +17,8 @@
 
 * { box-sizing: border-box; }
 
+[v-cloak] { display: none !important; }
+
 html, body {
   margin: 0;
   height: 100%;
@@ -24,31 +26,53 @@ html, body {
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body { overflow: hidden; }
 button { font-family: inherit; }
 
+.boot-error {
+  padding: 40px 24px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #475569;
+}
+
 #app {
-  display: flex;
   height: 100vh;
   height: 100dvh;
   width: 100%;
 }
+.app-shell {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
 
 #panel {
+  position: relative;
   width: 416px;
   flex: none;
   height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: linear-gradient(180deg, #fbf8f2 0%, #f5efe5 100%);
   border-right: 1px solid var(--line);
+}
+.panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 18px 16px 30px;
   scrollbar-width: thin;
 }
-#panel::-webkit-scrollbar { width: 8px; }
-#panel::-webkit-scrollbar-thumb { background: #d9cdb9; border-radius: 8px; }
+.panel-scroll::-webkit-scrollbar { width: 8px; }
+.panel-scroll::-webkit-scrollbar-thumb { background: #d9cdb9; border-radius: 8px; }
 
 #map-wrap {
   position: relative;
@@ -56,8 +80,36 @@ button { font-family: inherit; }
   min-width: 0;
   height: 100%;
   background: #dfe9e6;
+  isolation: isolate;
+  z-index: 0;
 }
 #map { position: absolute; inset: 0; }
+
+/* 手机端底部抽屉的拖动条：桌面端隐藏 */
+.sheet-bar { display: none; }
+
+/* 回到顶部 */
+.back-top {
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  z-index: 40;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255, 253, 248, .96);
+  color: #0f2e2a;
+  box-shadow: 0 6px 18px rgba(30, 41, 59, .18);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.back-top:active { transform: scale(.94); }
 
 .panel-head .eyebrow {
   font-size: 10.5px;
@@ -83,6 +135,7 @@ button { font-family: inherit; }
   flex-wrap: wrap;
   gap: 6px;
   margin: 12px 0 2px;
+  cursor: pointer;
 }
 .weather .w {
   font-size: 11px;
@@ -99,6 +152,11 @@ button { font-family: inherit; }
   line-height: 1.5;
   color: #8a7a5f;
   flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .panel-foot {
@@ -110,21 +168,103 @@ button { font-family: inherit; }
   color: #9a8c77;
 }
 
+/* ---------------- 手机端：全屏地图 + 可拖动底部抽屉 ---------------- */
 @media (max-width: 860px) {
-  #app { flex-direction: column; }
-  #map-wrap {
-    order: -1;
-    height: 45vh;
-    height: 45dvh;
-    flex: none;
+  .app-shell {
+    display: block;
+    position: relative;
+    overflow: hidden;
   }
+  #map-wrap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: var(--sheet-h, 56dvh);
+    height: auto;
+    flex: none;
+    transition: bottom .28s cubic-bezier(.2, .8, .2, 1);
+  }
+  .app-shell.dragging #map-wrap { transition: none; }
+
   #panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
     width: 100%;
-    height: 55vh;
-    height: 55dvh;
+    height: var(--sheet-h, 56dvh);
     border-right: 0;
     border-top: 1px solid var(--line);
-    padding: 14px 14px 26px;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -10px 30px rgba(30, 41, 59, .20);
+    background: linear-gradient(180deg, #fbf8f2 0%, #f5efe5 100%);
+    transition: height .28s cubic-bezier(.2, .8, .2, 1);
+    z-index: 450;
+  }
+  .app-shell.dragging #panel { transition: none; }
+
+  .sheet-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: none;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: #fbf8f2;
+    border-radius: 20px 20px 0 0;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .app-shell.dragging .sheet-bar { cursor: grabbing; }
+  .sheet-grip {
+    width: 42px;
+    height: 5px;
+    border-radius: 99px;
+    background: #cfc2ad;
+    margin: 0 auto 8px;
+    flex: none;
+  }
+  .sheet-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+  }
+  .sheet-bar-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sheet-bar-btn {
+    flex: none;
+    border: 0;
+    background: #0f2e2a;
+    color: #fff;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sheet-bar-btn:active { transform: scale(.96); }
+
+  .panel-scroll {
+    padding: 10px 14px calc(26px + env(safe-area-inset-bottom, 0px));
   }
   .panel-head h1 { font-size: 22px; }
+  .back-top {
+    right: 14px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: 42px;
+    height: 42px;
+  }
 }

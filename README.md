@@ -21,6 +21,8 @@
 ## 定位与 AI 旅行规划师
 
 - 地图左上角「📍」按钮：调用浏览器 `navigator.geolocation`，显示你的位置（蓝色脉冲点）和精度圈；需要用户授权，建议 HTTPS 或 localhost，`file://` 部分浏览器会拦截。
+- **手机浏览器定位必须用 HTTPS 打开**（如 GitHub Pages：`https://<用户名>.github.io/Travel_Plan/`）；直接把 `index.html` 发到手机用 `file://` 打开、或在微信/QQ 内置浏览器里，系统会直接拒绝定位。先点右上角「…」→「在浏览器打开」。iPhone 还需在 设置 → 隐私与安全性 → 定位服务 里开启浏览器权限。
+- 定位流程：先快速网络定位（室内也常可用），成功后自动用 GPS 精修；若被拒绝/超时，地图底部会提示具体原因和解决办法。
 - 新增「AI 规划」Tab：内置「旅行规划师 · SKILL」角色；每个用户填自己的 DeepSeek API Key（只存本机 localStorage）。
 - 可调：角色风格（自由行/吃货/拍照/省钱/亲子）、我的偏好/调教、模型（deepseek-chat / deepseek-reasoner）、温度。
 - 浏览器直接请求 `https://api.deepseek.com/chat/completions`；DeepSeek 已允许该 CORS 请求。
@@ -43,12 +45,13 @@
 │  └─ vendor/leaflet.css 本地 Leaflet 样式 + images/
 ├─ js/
 │  ├─ vendor/leaflet.js  本地 Leaflet 1.9.4（避免 CDN 在国内加载失败）
+│  ├─ vendor/vue.global.prod.js  本地 Vue 3.5（无构建步骤；缺失时 app.js 走 CDN 回退）
 │  ├─ providers.js       Google / 高德 / OSM / 卫星底图配置、导航链接、底图切换控件
 │  ├─ data.js            POI、D0 香港 + 3 天时间轴、美食分组、贴士（改行程改这里）
 │  ├─ map.js             Leaflet 地图、标记、路线、气泡弹窗、底图切换与自动回退
-│  ├─ weather.js         香港/亚庇/海岛三地天气、15 分钟降水、日行程天气、RainViewer 雨雷达
-│  ├─ ai.js              DeepSeek API / 旅行规划师 skill 角色（每个用户自己的 Key）
-│  └─ app.js             Tab、侧栏渲染、事件、Leaflet 加载与启动
+│  ├─ weather.js         天气响应式 store + Vue 组件、15 分钟降水、日行程天气、RainViewer 雨雷达
+│  ├─ ai.js              DeepSeek API / 旅行规划师 skill 角色（Vue 组件，每个用户自己的 Key）
+│  └─ app.js             Vue 根应用：状态、列表组件、手机端底部抽屉、滑动手势、Leaflet 启动
 ├─ 酒店海景房邮件_王慧.txt   美团预订 · 3 晚 · 凌晨到店 · 海景房请求邮件定稿
 └─ README.md
 ```

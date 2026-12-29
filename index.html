@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4efe6">
 <title>亚庇 + 香港 · 自由行 / 路线版</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8D%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/vendor/leaflet.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/panel.css">
@@ -14,53 +16,68 @@
 <link rel="stylesheet" href="css/ai.css">
 </head>
 <body>
-<div id="app" class="mode-free">
+<div id="app">
+<div class="app-shell" v-cloak :class="[mode === 'route' ? 'mode-route' : 'mode-free', { dragging: dragging }]" :style="appStyle">
   <aside id="panel">
-    <header class="panel-head">
-      <h1>亚庇 + 香港</h1>
-      <div class="weather" id="weather-live">
-        <span class="note">天气加载中…</span>
+    <div class="sheet-bar" ref="sheetBar"
+         @pointerdown="onSheetDown" @pointermove="onSheetMove"
+         @pointerup="onSheetUp" @pointercancel="onSheetUp">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <div class="sheet-bar-row">
+        <span class="chip-dot" :style="{ background: tabColor }"></span>
+        <span class="sheet-bar-text">{{ sheetBarText }}</span>
+        <button type="button" class="sheet-bar-btn" @click.stop="onSheetButton">{{ sheetBtnLabel }}</button>
       </div>
-      <div class="mode-switch" id="mode-switch">
-        <button type="button" data-mode="free" class="active">自由行</button>
-        <button type="button" data-mode="route">路线版</button>
-      </div>
-      <div class="city-switch" id="city-switch">
-        <button type="button" data-city="kk" class="active">亚庇</button>
-        <button type="button" data-city="hk">香港</button>
-      </div>
-    </header>
-    <nav class="tabs" id="tabs">
-      <button class="tab mode-free active" data-tab="eat" style="--tc:#f97316">吃饭</button>
-      <button class="tab mode-free" data-tab="shop" style="--tc:#e0526b">购物</button>
-      <button class="tab mode-free" data-tab="photo" style="--tc:#be123c">拍照</button>
-      <button class="tab mode-free" data-tab="ai" style="--tc:#7c3aed">AI 规划</button>
-      <button class="tab mode-free" data-tab="weather" style="--tc:#0ea5e9">天气</button>
-      <button class="tab mode-free" data-tab="tips" style="--tc:#334155">贴士</button>
-      <button class="tab mode-route" data-tab="hk" style="--tc:#b45309">D0 香港</button>
-      <button class="tab mode-route" data-tab="d1" style="--tc:#f97316">D1 · 12/31</button>
-      <button class="tab mode-route" data-tab="d2" style="--tc:#0f9d8a">D2 · 1/1</button>
-      <button class="tab mode-route" data-tab="d3" style="--tc:#5b5bd6">D3 · 1/2</button>
-      <button class="tab mode-route" data-tab="ai" style="--tc:#7c3aed">AI 规划</button>
-      <button class="tab mode-route" data-tab="weather" style="--tc:#0ea5e9">天气</button>
-      <button class="tab mode-route" data-tab="tips" style="--tc:#334155">贴士</button>
-    </nav>
-    <main id="content"></main>
+    </div>
+    <div class="panel-scroll" ref="panelScroll" @scroll="onPanelScroll">
+      <header class="panel-head">
+        <h1>亚庇 + 香港</h1>
+        <weather-live @open-weather="setTab('weather')"></weather-live>
+        <div class="mode-switch">
+          <button type="button" :class="{ active: mode === 'free' }" @click="setMode('free')">自由行</button>
+          <button type="button" :class="{ active: mode === 'route' }" @click="setMode('route')">路线版</button>
+        </div>
+        <div class="city-switch">
+          <button type="button" :class="{ active: city === 'kk' }" @click="setCity('kk')">亚庇</button>
+          <button type="button" :class="{ active: city === 'hk' }" @click="setCity('hk')">香港</button>
+        </div>
+      </header>
+      <nav class="tabs" ref="tabsNav">
+        <button v-for="t in visibleTabs" :key="t.id" type="button"
+                class="tab" :class="[{ active: tab === t.id }, 'mode-' + mode]"
+                :style="{ '--tc': t.color }" @click="setTab(t.id)">{{ t.label }}</button>
+      </nav>
+      <main id="content" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
+        <day-view v-if="isDayTab" :key="tab" :day-key="tab" :active-poi="activePoi" @select-poi="onSelectPoi"></day-view>
+        <category-view v-else-if="isCategoryTab" :key="tab + '-' + city" :cat="tab" :city="city" :active-poi="activePoi" @select-poi="onSelectPoi"></category-view>
+        <weather-panel v-else-if="tab === 'weather'"></weather-panel>
+        <ai-planner v-else-if="tab === 'ai'" :city="city" :mode="mode"></ai-planner>
+        <div v-else-if="tab === 'tips'" v-html="tipsHtml"></div>
+      </main>
+    </div>
+    <button type="button" class="back-top" v-show="showTop" @click="scrollTop" aria-label="回到顶部" title="回到顶部">↑</button>
   </aside>
   <div id="map-wrap">
     <div id="map"></div>
-    <div id="map-chip"><span class="chip-dot" id="chipDot"></span><span id="chip-text">吃饭 · 亚庇</span><button id="locateBtn" type="button" title="定位当前设备">📍</button><button id="fitBtn" type="button">⤢ 全览</button></div>
+    <div id="map-chip">
+      <span class="chip-dot" :style="{ background: tabColor }"></span>
+      <span id="chip-text">{{ chipText }}</span>
+      <button type="button" title="定位当前设备" @click="locate">📍</button>
+      <button type="button" @click="fitMap">⤢ 全览</button>
+    </div>
     <div id="map-toast"></div>
     <div id="map-msg">地图加载中…</div>
   </div>
 </div>
+</div>
 <noscript>这个地图页面需要启用 JavaScript。</noscript>
 <script src="js/vendor/leaflet.js"></script>
+<script src="js/vendor/vue.global.prod.js"></script>
 <script src="js/providers.js"></script>
 <script src="js/data.js"></script>
+<script src="js/weather.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/map.js"></script>
-<script src="js/weather.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -190,7 +190,7 @@
   margin: 0 0 8px;
 }
 .pop-src { font-size: 9.5px; color: #a3947c; line-height: 1.45; margin: 0 0 8px; }
-.pop-nav-row { display: flex; gap: 6px; }
+.pop-nav-row { display: flex; gap: 5px; }
 .pop-nav {
   flex: 1;
   display: flex;
@@ -200,15 +200,27 @@
   background: #0f2e2a;
   color: #fff;
   text-decoration: none;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 750;
   border-radius: 10px;
-  padding: 8px 6px;
+  padding: 8px 4px;
   white-space: nowrap;
 }
+.pop-nav-row .pop-nav:first-child { flex: 1.12; }
 .pop-nav:hover { background: #17423c; }
 .pop-nav-amap { background: #1677ff; }
 .pop-nav-amap:hover { background: #0b63d8; }
+.pop-copy {
+  flex: .82;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #dbe3ec;
+  font-family: inherit;
+  cursor: pointer;
+}
+.pop-copy:hover { background: #e2e8f0; }
+.pop-copy:active { transform: scale(.97); }
+.pop-copy.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
 .pop-xhs { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .pop-xhs span { font-size: 10px; color: #a3947c; }
 .pop-xhs a {
@@ -279,8 +291,29 @@
 .map-tip:before { border-top-color: #0f2e2a !important; }
 
 @media (max-width: 860px) {
-  #map-chip { font-size: 11px; }
-  .leaflet-top.leaflet-left .provider-switch { margin-top: 50px; }
-  .provider-switch button { padding: 4px 7px; font-size: 10.5px; }
-  .leaflet-popup-content { max-height: 34vh; }
+  #map-chip {
+    font-size: 11.5px;
+    top: 10px;
+    left: 10px;
+    max-width: calc(100% - 104px);
+    padding: 6px 7px 6px 11px;
+  }
+  #map-chip button { padding: 8px 11px; font-size: 12px; }
+  .leaflet-top.leaflet-left .provider-switch { margin-top: 52px; margin-left: 8px; }
+  .provider-switch button { padding: 7px 10px; font-size: 11.5px; }
+  .radar-toggle { padding: 8px 11px !important; font-size: 11.5px !important; }
+  .leaflet-touch .leaflet-bar a { width: 36px; height: 36px; line-height: 36px; }
+  .leaflet-popup-content {
+    width: min(300px, calc(100vw - 44px)) !important;
+    max-height: min(430px, 64dvh);
+  }
+  .leaflet-popup-close-button {
+    width: 30px !important;
+    height: 30px !important;
+    line-height: 28px !important;
+    font-size: 20px !important;
+  }
+  .pop-nav { padding: 11px 3px; font-size: 11.5px; }
+  .pop-copy { font-size: 11.5px; }
+  .pop-xhs a { padding: 6px 10px; font-size: 11px; }
 }

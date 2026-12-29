@@ -129,6 +129,34 @@
     return L.latLngBounds(pts);
   }
 
+  function escAttr(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function copyFallback(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return copyFallback(text); });
+    }
+    return Promise.resolve(copyFallback(text));
+  }
+
   function popupHTML(poi, tab, override) {
     const c = colorFor(poi, tab);
     const time = (override && override.time) ? override.time : (poi.time || '');
@@ -144,9 +172,11 @@
     const warn = poi.warn ? '<div class="pop-warn">' + poi.warn + '</div>' : '';
     const src = poi.source ? '<div class="pop-src">来源：' + poi.source + ' · 核实于 2026-12-28</div>' : '';
     const query = poi.nav || poi.name;
+    const copyValue = poi.en || poi.name;
     const nav = '<div class="pop-nav-row">' +
       '<a class="pop-nav" href="' + Providers.googleNavUrl(query) + '" target="_blank" rel="noopener">Google 地图 ↗</a>' +
       '<a class="pop-nav pop-nav-amap" href="' + Providers.amapNavUrl(query) + '" target="_blank" rel="noopener">高德导航 ↗</a>' +
+      '<button type="button" class="pop-nav pop-copy" data-copy="' + escAttr(copyValue) + '" title="复制名称，方便粘贴到 Grab / 地图 App">复制名称</button>' +
       '</div>';
     const xhs = poi.xhs && poi.xhs.length
       ? '<div class="pop-xhs"><span>小红书参考：</span>' + poi.xhs.map(function (x) {
@@ -200,13 +230,13 @@
     map.flyTo([lat, lng], Math.max(map.getZoom(), 15), { duration: 0.5 });
   }
 
-  function showToast(message) {
+  function showToast(message, duration) {
     const el = document.getElementById('map-toast');
     if (!el) return;
     el.textContent = message;
     el.classList.add('show');
     if (el._timer) clearTimeout(el._timer);
-    el._timer = setTimeout(function () { el.classList.remove('show'); }, 4500);
+    el._timer = setTimeout(function () { el.classList.remove('show'); }, duration || 4500);
   }
 
   function switchBase(key, options) {
@@ -295,6 +325,28 @@
       markers[id] = marker;
     });
 
+    map.on('popupopen', function (e) {
+      const el = e.popup && e.popup.getElement ? e.popup.getElement() : null;
+      if (!el) return;
+      const btn = el.querySelector('.pop-copy');
+      if (!btn) return;
+      L.DomEvent.on(btn, 'click', function (ev) {
+        L.DomEvent.stop(ev);
+        const text = btn.getAttribute('data-copy') || '';
+        copyText(text).then(function (ok) {
+          showToast(ok ? '已复制：' + text : '复制失败，请长按文字手动复制');
+          if (ok) {
+            btn.textContent = '已复制 ✓';
+            btn.classList.add('ok');
+            setTimeout(function () {
+              btn.textContent = '复制名称';
+              btn.classList.remove('ok');
+            }, 1600);
+          }
+        });
+      });
+    });
+
     map.on('popupclose', function () {
       setActiveMarker(null);
       if (window.KK && window.KK.clearListActive) window.KK.clearListActive();
@@ -340,12 +392,19 @@
       .setContent(popupHTML(poi, state.tab, override || null))
       .openOn(map);
     setActiveMarker(id);
+    if (window.KK && window.KK.highlightList) window.KK.highlightList(id);
   }
 
   function flyToPoi(id) {
     const poi = POIS[id];
     if (!poi || !map) return;
-    map.flyTo([poi.lat, poi.lng], Math.max(map.getZoom(), 15), { duration: 0.65 });
+    const zoom = Math.max(map.getZoom(), 15);
+    // 让点位落在视野偏下方，给上方的气泡留出空间（手机端地图变高后尤其重要）
+    const size = map.getSize();
+    const pt = map.project(L.latLng(poi.lat, poi.lng), zoom);
+    const offsetY = Math.min(Math.round(size.y * 0.26), 190);
+    const target = map.unproject(pt.add(L.point(0, -offsetY)), zoom);
+    map.flyTo(target, zoom, { duration: 0.65 });
   }
 
   function setCity(city) {
@@ -396,12 +455,17 @@
     setTimeout(function () { if (map) map.invalidateSize(); }, 250);
   }
 
+  function invalidate() {
+    if (map) map.invalidateSize();
+  }
+
   window.KKMap = {
     initMap: initMap,
     syncMap: syncMap,
     setCity: setCity,
     showUserLocation: showUserLocation,
     fitCurrent: fitCurrent,
+    invalidate: invalidate,
     openPoi: openPoi,
     flyToPoi: flyToPoi,
     switchBase: switchBase,

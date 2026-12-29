@@ -40,9 +40,9 @@
   cursor: pointer;
 }
 .mode-switch button.active { background: #fff; color: #0f2e2a; box-shadow: 0 1px 4px rgba(15, 23, 42, .12); }
-#app.mode-route .city-switch { display: none; }
-#app.mode-route .tab.mode-free { display: none; }
-#app.mode-free .tab.mode-route { display: none; }
+.app-shell.mode-route .city-switch { display: none; }
+.app-shell.mode-route .tab.mode-free { display: none; }
+.app-shell.mode-free .tab.mode-route { display: none; }
 
 .category-head {
   display: flex;
@@ -348,3 +348,42 @@ details.tl-fold[open] summary:after { content: "－"; }
 details.tl-fold > .tl { margin: 0; padding: 0 8px 8px; }
 details.tl-fold > .note { margin: 0; padding: 0 11px 11px; border: 0; background: transparent; }
 details.tl-fold > .photo-guide { padding: 0 8px 8px; }
+
+/* ---------------- 手机端：更大的点按区域 + 横向滑动 Tab ---------------- */
+@media (max-width: 860px) {
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin: 8px -14px 8px;
+    padding: 8px 14px;
+    scroll-snap-type: x proximity;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: none;
+    scroll-snap-align: start;
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+  .mode-switch button,
+  .city-switch button {
+    padding: 8px 14px;
+    font-size: 12.5px;
+  }
+  .weather .w { font-size: 12px; padding: 5px 10px; }
+  .category-head b { font-size: 15px; }
+  .category-hint { font-size: 11px; }
+  .food-card { padding: 12px; margin-bottom: 9px; }
+  .food-card h3 { font-size: 14px; }
+  .food-card p { font-size: 12px; }
+  .food-ico { width: 36px; height: 36px; font-size: 18px; }
+  .tl-time { font-size: 12px; }
+  .tl-title { font-size: 14px; }
+  .tl-sub { font-size: 12px; }
+  .tl-card[data-poi] { padding: 11px 12px; }
+  details.tip summary { padding: 13px 12px; font-size: 13.5px; }
+  details.tl-fold summary { padding: 12px 11px; font-size: 12.5px; }
+}
