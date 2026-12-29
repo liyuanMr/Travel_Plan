@@ -38,6 +38,30 @@ const POIS = {
     warn:'老店空间小、常拼桌；备现金/八达通，排队时先看门口。',
     source:'公开点评 + OSM', nav:'Lan Fong Yuen 2 Gage Street Central Hong Kong'
   },
+  kaukee: {
+    name:'九记牛腩', en:'Kau Kee Restaurant', role:'香港午餐备选', tagline:'清汤牛腩 / 咖喱牛腩', time:'午餐备选', dur:'', price:'HK$80–150',
+    lat:22.2843, lng:114.1535, food:true, emoji:'🍜',
+    desc:'中环歌赋街老店，清汤牛腩、咖喱牛腩；排队常见；D0 中环午餐备选，离大馆/兰芳园近。',
+    chips:['清汤牛腩','咖喱牛腩','老店'],
+    meta:['📍 21 Gough Street, Central','🕒 12:30–22:00','💰 人均 HK$80–150'],
+    source:'公开信息', nav:'Kau Kee Restaurant Central Hong Kong'
+  },
+  tsimchaikee: {
+    name:'沾仔记', en:'Tsim Chai Kee', role:'香港午餐备选', tagline:'鲜虾云吞面', time:'午餐备选', dur:'', price:'HK$50–90',
+    lat:22.2847, lng:114.1547, food:true, emoji:'🍜',
+    desc:'中环威灵顿街云吞面，鲜虾云吞大颗；和九记二选一。',
+    chips:['云吞面','鲜虾','中环'],
+    meta:['📍 98 Wellington Street, Central','🕒 10:00–21:00','💰 人均 HK$50–90'],
+    source:'公开信息', nav:'Tsim Chai Kee Wellington Street Central Hong Kong'
+  },
+  yatlok: {
+    name:'一乐烧鹅', en:'Yat Lok Restaurant', role:'香港午餐备选', tagline:'烧鹅 / 叉烧', time:'午餐备选', dur:'', price:'HK$80–150',
+    lat:22.2837, lng:114.1556, food:true, emoji:'🍗',
+    desc:'中环士丹利街烧鹅店，烧鹅/叉烧；排队和价格都要有心理准备。',
+    chips:['烧鹅','叉烧','中环'],
+    meta:['📍 34–38 Stanley Street, Central','🕒 10:00–21:00','💰 人均 HK$80–150'],
+    source:'公开信息', nav:'Yat Lok Restaurant Stanley Street Central Hong Kong'
+  },
   peaklower: {
     name:'山顶缆车花园道站', en:'Garden Road Peak Tram Station', role:'缆车',
     tagline:'07:30–23:00 · 提前买票', time:'08:45–09:10', dur:'25 分钟', price:'',
@@ -119,37 +143,69 @@ const POIS = {
     source:'公开信息 + OSM', nav:'Central Market Hong Kong'
   },
   success_do: {
-    name:'① 指定發財｜鄭裕玲掌印', en:'Dodo Cheng handprint', role:'成功人士三件套',
-    tagline:'指點江山 · 星光大道', time:'可選', dur:'5–10 分鐘', price:'免費',
-    lat:22.29420, lng:114.17370, badge:'發', photo:true, success:true,
-    desc:'喺鄭裕玲掌印位擺出「一陽指」：指住維港，似啱啱買起成個中環。背景一樣，錢途無量；姿勢一樣，成功一半。',
-    chips:['① 指定發財','鄭裕玲掌印','指點江山'],
-    meta:['📍 星光大道 K11 Musea 對出海旁','🖐️ 鄭裕玲掌印 No.109','🚶 ① 同 ③ 好近'],
-    warn:'位置為示意；沿星光大道欄杆搵掌印名牌；排隊時先睇別人點擺；唔好攀爬欄杆。',
-    source:'Avenue of Stars 掌印 + 小紅書趨勢', nav:'Avenue of Stars Tsim Sha Tsui'
+    name:'① 指定发财｜郑裕玲掌印', en:'Dodo Cheng handprint', role:'成功人士三件套',
+    tagline:'指点江山 · 星光大道', time:'可选', dur:'5–10 分钟', price:'免费',
+    lat:22.29420, lng:114.17370, badge:'发', photo:true, success:true,
+    desc:'在郑裕玲掌印位摆出“一阳指”：指向维港，像刚买下整个中环。背景一样，钱途无量；姿势一样，成功一半。',
+    chips:['① 指定发财','郑裕玲掌印','指点江山'],
+    meta:['📍 星光大道 K11 Musea 对出海旁','🖐️ 郑裕玲掌印 No.109','🚶 ① 和 ③ 很近'],
+    warn:'位置为示意；沿星光大道栏杆找掌印名牌；排队时先看别人怎么摆；不要攀爬栏杆。',
+    source:'Avenue of Stars 掌印 + 小红书趋势', nav:'Avenue of Stars Tsim Sha Tsui'
   },
   success_deanie: {
-    name:'② 握住財富｜葉德嫻掌印', en:'Deanie Ip handprint', role:'成功人士三件套',
-    tagline:'握手 · 星光大道', time:'可選', dur:'5–10 分鐘', price:'免費',
+    name:'② 握住财富｜叶德娴掌印', en:'Deanie Ip handprint', role:'成功人士三件套',
+    tagline:'握手 · 星光大道', time:'可选', dur:'5–10 分钟', price:'免费',
     lat:22.29405, lng:114.17830, badge:'握', photo:true, success:true,
-    desc:'同葉德嫻掌印握個手，鏡頭低少少，拍埋隻手、個掌印同埋個海。握住財富，唔好放。',
-    chips:['② 握住財富','葉德嫻掌印','握手'],
-    meta:['📍 星光大道 K11 Musea 對出海旁','🖐️ 葉德嫻掌印 No.102','🚶 ② 要沿星光大道向東行約 400–500 米'],
-    warn:'位置為示意；② 同 ①、③ 唔係同一個位，要沿星光大道向東行；預留 45–60 分鐘影齊三張。',
-    source:'Avenue of Stars 掌印 + 小紅書趨勢', nav:'Avenue of Stars Tsim Sha Tsui'
+    desc:'和叶德娴掌印握个手，镜头低一点，把手、掌印和海面一起拍进去。握住财富，不要放。',
+    chips:['② 握住财富','叶德娴掌印','握手'],
+    meta:['📍 星光大道 K11 Musea 对出海旁','🖐️ 叶德娴掌印 No.102','🚶 ② 要沿星光大道向东走约 400–500 米'],
+    warn:'位置为示意；② 和 ①、③ 不在同一个位置，要沿星光大道向东走；预留 45–60 分钟拍齐三张。',
+    source:'Avenue of Stars 掌印 + 小红书趋势', nav:'Avenue of Stars Tsim Sha Tsui'
   },
   success_jacky: {
-    name:'③ 財向我來｜張學友掌印', en:'Jacky Cheung handprint', role:'成功人士三件套',
-    tagline:'招手 · 星光大道', time:'可選', dur:'5–10 分鐘', price:'免費',
-    lat:22.29435, lng:114.17430, badge:'來', photo:true, success:true,
-    desc:'喺張學友掌印位向維港招手：「過嚟啦，財運。」笑住拍，最緊要個樣夠招積。',
-    chips:['③ 財向我來','張學友掌印','招手'],
-    meta:['📍 星光大道 K11 Musea 對出海旁','🖐️ 張學友掌印 No.97','🚶 ① 同 ③ 好近'],
-    warn:'位置為示意；① 同 ③ 好近，可以同一個角度影；② 要再向東行 400–500 米。',
-    source:'Avenue of Stars 掌印 + 小紅書趨勢', nav:'Avenue of Stars Tsim Sha Tsui'
+    name:'③ 财向我来｜张学友掌印', en:'Jacky Cheung handprint', role:'成功人士三件套',
+    tagline:'招手 · 星光大道', time:'可选', dur:'5–10 分钟', price:'免费',
+    lat:22.29435, lng:114.17430, badge:'来', photo:true, success:true,
+    desc:'在张学友掌印位向维港招手：“过来吧，财运。”笑着拍，最重要够招积。',
+    chips:['③ 财向我来','张学友掌印','招手'],
+    meta:['📍 星光大道 K11 Musea 对出海旁','🖐️ 张学友掌印 No.97','🚶 ① 和 ③ 很近'],
+    warn:'位置为示意；① 和 ③ 很近，可以用同一个角度拍；② 要再向东走 400–500 米。',
+    source:'Avenue of Stars 掌印 + 小红书趋势', nav:'Avenue of Stars Tsim Sha Tsui'
+  },
+  k11musea: {
+    name:'K11 Musea', en:'K11 Musea', role:'购物', tagline:'设计 / 美妆 / 餐饮 · 星光大道旁', time:'可选', dur:'', price:'',
+    lat:22.2946, lng:114.1746, shop:true, photo:true, emoji:'🛍️',
+    desc:'尖沙咀星光大道旁的艺术商场，设计、美妆、餐饮都有；离天星码头约 10 分钟。',
+    chips:['设计','美妆','餐饮'],
+    meta:['📍 18 Salisbury Road, TST','🕒 10:00–22:00','🚶 星光大道旁'],
+    source:'公开信息 + OSM', nav:'K11 Musea Tsim Sha Tsui'
+  },
+  ifcmall: {
+    name:'IFC Mall', en:'IFC Mall', role:'购物', tagline:'中环金融街 · 香港站上盖', time:'可选', dur:'', price:'',
+    lat:22.2851, lng:114.1586, shop:true, emoji:'🛍️',
+    desc:'中环金融街大型商场，香港站上盖；回机场前最后补货方便。',
+    chips:['香港站上盖','中环','补货'],
+    meta:['📍 8 Finance Street, Central','🕒 10:00–22:00','🚇 香港站上盖'],
+    source:'公开信息 + OSM', nav:'IFC Mall Central Hong Kong'
+  },
+  warisansquare: {
+    name:'Warisan Square', en:'Warisan Square', role:'购物', tagline:'海滨商场 · 离码头近', time:'可选', dur:'', price:'',
+    lat:5.9788416, lng:116.0709985, shop:true, emoji:'🛍️',
+    desc:'海滨商场，离南码头和市中心近；有服饰、餐厅和手信。',
+    chips:['海滨','服饰','餐厅'],
+    meta:['📍 Jalan Tun Fuad Stephens','🕒 10:00–22:00','🚶 南码头步行可达'],
+    source:'公开信息 + OSM', nav:'Warisan Square Kota Kinabalu'
+  },
+  wismamerdeka: {
+    name:'Wisma Merdeka', en:'Wisma Merdeka', role:'购物', tagline:'本地商场 · 超市/手信', time:'可选', dur:'', price:'',
+    lat:5.9855293, lng:116.0757692, shop:true, emoji:'🛍️',
+    desc:'本地人常去的商场，有超市、服饰和手信店；离加雅街很近。',
+    chips:['超市','手信','本地'],
+    meta:['📍 Jalan Tun Razak','🕒 10:00–22:00','🚶 加雅街步行约 5 分钟'],
+    source:'公开信息 + OSM', nav:'Wisma Merdeka Kota Kinabalu'
   },
   tst: {
-    name:'尖沙咀海濱 / 星光大道', en:'Tsim Sha Tsui / Avenue of Stars', role:'拍照點',
+    name:'尖沙咀海滨 / 星光大道', en:'Tsim Sha Tsui / Avenue of Stars', role:'拍照点',
     tagline:'维港 / 钟楼 / 星光大道', time:'可选', dur:'20–30 分钟', price:'免费',
     lat:22.294147, lng:114.175789, badge:'拍', photo:true,
     desc:'星光大道、钟楼、K11 Musea；从尖沙咀天星码头步行约 10 分钟。如果购物后还有 20–30 分钟，可以拍钟楼/维港；16:40 要回码头，别走太远。',
@@ -387,14 +443,14 @@ const POIS = {
     source:'小红书笔记 2 + 公开点评', nav:'Hilltop Restaurant Kolam Centre Luyang Kota Kinabalu'
   },
   goldenkitchen: {
-    name:'新金潮海鲜楼（金朝）', en:'New Golden Kitchen Seafood Restaurant', role:'备选海鲜晚餐',
-    tagline:'香辣蟹 / 老虎虾 / 招牌豆腐', time:'备选', dur:'', price:'RM50–90',
-    lat:5.941814, lng:116.069474, food:true, sched:'备选', emoji:'🦀', inCity:false,
-    desc:'笔记 2 推荐：香辣蟹（咸中带甜）、手臂大的老虎虾、招牌豆腐、青苹果汁；咸蛋黄鱿鱼、苏仔菜一般。在 Sri Kepayan，离机场近。',
-    chips:['香辣蟹','老虎虾','招牌豆腐','青苹果汁'],
+    name:'金潮海鲜楼', en:'New Golden Kitchen Seafood Restaurant', role:'强烈推荐海鲜',
+    tagline:'奶油虾 / 蛋黄蟹 / 炒饭 / 豆腐', time:'备选', dur:'', price:'RM50–90',
+    lat:5.941814, lng:116.069474, food:true, sched:'强烈推荐', emoji:'🦐', inCity:false, badge:'金', foodSpot:true,
+    desc:'强烈推荐‼️每道菜都不踩雷！！！奶油虾、蛋黄蟹、炒饭、豆腐、苹果汁、奶茶。Sri Kepayan，离机场近；D3 午餐可选，和敬文同一片商业区。',
+    chips:['奶油虾','蛋黄蟹','炒饭','豆腐','苹果汁','奶茶'],
     meta:['🕒 12:00–22:00','💰 人均 RM50–90','📍 Lot 1 Block F, Sri Kepayan'],
-    warn:'笔记写“金朝海鲜”，地图搜“新金潮海鲜楼 / New Golden Kitchen”；就在敬文茶餐室同一片商业区，可作 D3 午餐备选。',
-    source:'小红书笔记 2 + 公开点评', nav:'New Golden Kitchen Seafood Restaurant Sri Kepayan Kota Kinabalu'
+    warn:'地图搜“新金潮海鲜楼 / New Golden Kitchen”；D3 午餐备选，想吃金潮就把莎莎换成它。',
+    source:'小红书强推 + 公开点评', nav:'New Golden Kitchen Seafood Restaurant Sri Kepayan Kota Kinabalu'
   },
   durianmarket: {
     name:'天桥下榴莲市场', en:'Durian stalls under Segama bridge', role:'备选榴莲',
@@ -502,6 +558,11 @@ const XHS_LINKS = {
     {label:'夜市人像', term:'亚庇 夜市 拍照'},
     {label:'加雅街夜市', term:'加雅街 夜市 拍照'}
   ],
+  goldenkitchen: [
+    {label:'金潮奶油虾', term:'金潮海鲜楼 奶油虾'},
+    {label:'金潮蛋黄蟹', term:'金潮海鲜楼 蛋黄蟹'},
+    {label:'亚庇金潮', term:'亚庇 金潮 海鲜'}
+  ],
   harbourcity: [
     {label:'海港城拍照', term:'海港城 拍照'},
     {label:'香港街拍', term:'香港 街拍 人像'}
@@ -511,19 +572,19 @@ const XHS_LINKS = {
     {label:'山顶人像', term:'太平山 人像'}
   ],
   success_do: [
-    {label:'鄭裕玲掌印', term:'鄭裕玲 掌印 打卡'},
-    {label:'指定發財', term:'指定發財 星光大道'},
-    {label:'成功人士三件套', term:'成功人士三件套 指定發財'}
+    {label:'郑裕玲掌印', term:'郑裕玲 掌印 打卡'},
+    {label:'指定发财', term:'指定发财 星光大道'},
+    {label:'成功人士三件套', term:'成功人士三件套 指定发财'}
   ],
   success_deanie: [
-    {label:'葉德嫻掌印', term:'葉德嫻 掌印 打卡'},
-    {label:'握住財富', term:'握住財富 星光大道'},
-    {label:'成功人士三件套', term:'成功人士三件套 握住財富'}
+    {label:'叶德娴掌印', term:'叶德娴 掌印 打卡'},
+    {label:'握住财富', term:'握住财富 星光大道'},
+    {label:'成功人士三件套', term:'成功人士三件套 握住财富'}
   ],
   success_jacky: [
-    {label:'張學友掌印', term:'張學友 掌印 打卡'},
-    {label:'財向我來', term:'財向我來 星光大道'},
-    {label:'成功人士三件套', term:'成功人士三件套 財向我來'}
+    {label:'张学友掌印', term:'张学友 掌印 打卡'},
+    {label:'财向我来', term:'财向我来 星光大道'},
+    {label:'成功人士三件套', term:'成功人士三件套 财向我来'}
   ],
   tst: [
     {label:'星光大道拍照', term:'星光大道 拍照'},
@@ -562,6 +623,15 @@ Object.keys(XHS_LINKS).forEach(function (id) {
   });
 });
 
+// 分类：吃饭 / 购物 / 拍照；城市按经纬度区分（香港 lat > 20，亚庇 lat < 10）
+['suriasabah','imago','filipino','harbourcity','k11musea','ifcmall','warisansquare','wismamerdeka','nightmarket','durianmarket'].forEach(function (id) {
+  if (POIS[id]) POIS[id].shop = true;
+});
+['tanjungaru','waterfront','sapi','manukan','mosque','atkinson','peak','manmo','centralferry','harbourcity','tst','oceanterminal','taikwun','centralmarket','success_do','success_deanie','success_jacky','k11musea','nightmarket'].forEach(function (id) {
+  if (POIS[id]) POIS[id].photo = true;
+});
+if (POIS.lanfongyuen) POIS.lanfongyuen.food = true;
+
 const DAYS = {
   hk: {
     label:'D0 · 12/30 周三', kicker:'12/30 周三', chipLabel:'D0 · 香港',
@@ -594,7 +664,7 @@ const DAYS = {
       {time:'18:30', end:'19:00', dur:'30 分钟', poi:'hkairport', title:'T2 值机 / 行李托运', sub:'U 行段 7 楼；起飞前 60 分钟停止值机，建议 2 小时前到'},
       {time:'19:00', end:'21:30', dur:'2 小时 30 分', title:'安检 / 出境 / 候机', sub:'登机口 21:00 关闭；21:30 UO790 → 亚庇'}
     ],
-    note:'<b>行李：</b>HK Express 只有购买 U-Connect 才直挂亚庇；没有就 T1 取行李、T1 L5 寄存、T2 重新托运。<br><b>5→1 回机场：</b>16:40 海港城步行约 10 分钟到尖沙咀天星码头 → 小轮 6–8 分钟到中环 → 步行 8–10 分钟到香港站 → 机场快线 24 分钟。最晚 17:15–17:30 离开尖沙咀；超时可直接打车到机场（约 35–45 分钟，HK$300–400）。机场快线用同一张八达通最稳，同日回程免费。<br><b>成功人士三件套：</b>①③ 好近（K11 海旁），② 向东 400–500 米；影齐 45–60 分钟，时间紧只影①+③。'
+    note:'<b>行李：</b>HK Express 只有购买 U-Connect 才直挂亚庇；没有就 T1 取行李、T1 L5 寄存、T2 重新托运。<br><b>5→1 回机场：</b>16:40 海港城步行约 10 分钟到尖沙咀天星码头 → 小轮 6–8 分钟到中环 → 步行 8–10 分钟到香港站 → 机场快线 24 分钟。最晚 17:15–17:30 离开尖沙咀；超时可直接打车到机场（约 35–45 分钟，HK$300–400）。机场快线用同一张八达通最稳，同日回程免费。<br><b>成功人士三件套：</b>① 和 ③ 很近（K11 海旁），② 向东 400–500 米；拍齐 45–60 分钟，时间紧只拍①+③。'
   },  d1: {
     label:'D1 · 12/31 周四', kicker:'12/31 周四', chipLabel:'D1 · 12/31',
     title:'城市 · 日落 · 跨年', color:'#f97316',
@@ -653,6 +723,7 @@ const DAYS = {
     sub:'上午清真寺，11:25 前买完伴手礼；午餐去机场方向的莎莎，14:00 到机场，给 17:50 航班留足缓冲。',
     chips:['07:30–14:00','机场缓冲 3h55','节奏轻松'],
     route:['hotel','kinabalu','mosque','hotel','filipino','sasa','airport'],
+    foodSpots:['goldenkitchen'],
     items:[
       {time:'07:30', end:'08:10', dur:'40 分钟', poi:'kinabalu'},
       {time:'08:10', end:'08:20', dur:'10 分钟', title:'步行回酒店 / 取随身物品', sub:'约 400 米', transit:true},
@@ -668,14 +739,15 @@ const DAYS = {
       {time:'13:40', end:'13:55', dur:'15 分钟', title:'Grab 去机场', sub:'T1，约 10–15 分钟', transit:true},
       {time:'13:55', end:'17:50', dur:'3 小时 55 分', poi:'airport', title:'到机场 / 值机安检', sub:'17:50 AK1560 → 23:15 北京大兴'}
     ],
-    note:'<b>午餐二选一：</b>A 莎莎（离机场近，11:00 开）；B 市区洪金买 / 新记，14:15 再出发。买了大件伴手礼就先寄前台或直接带去餐厅。'
+    note:'<b>午餐三选一：</b>A 莎莎（离机场近，11:00 开）；B 金潮海鲜楼（强烈推荐，Sri Kepayan，离机场近）；C 市区洪金买 / 新记，14:15 再出发。买了大件伴手礼就先寄前台或直接带去餐厅。'
   }
 };
 
 const FOOD_GROUPS = [
+  {title:'强烈推荐', ids:['goldenkitchen']},
   {title:'已排', ids:['fookyuen','gayacoconut','ang','leslie','durianparadise','nightmarket','street48','kinabalu','sasa']},
   {title:'市区备选', ids:['yeefung','sinkee','durianmarket','borenos']},
-  {title:'机场方向', ids:['shiquanshimei','goldenkitchen']}
+  {title:'机场方向', ids:['shiquanshimei']}
 ];
 
 const TIPS_HTML = `
@@ -779,7 +851,7 @@ const TIPS_HTML = `
       <li>怡丰乐沙 / 乐山 → <b>怡丰茶室 Yee Fung Laksa</b></li>
       <li>加雅椰 / 家雅椰 → <b>加雅椰 Gaya Coconut Shake</b></li>
       <li>十全十美 → <b>食全食美大排档 Hilltop Restaurant</b>（周一休）</li>
-      <li>金朝 → <b>新金潮海鲜楼 New Golden Kitchen</b>（Sri Kepayan）</li>
+      <li>金朝 → <b>金潮海鲜楼（新金潮 / New Golden Kitchen）</b>（Sri Kepayan；强烈推荐‼️ 奶油虾、蛋黄蟹、炒饭、豆腐、苹果汁、奶茶）</li>
       <li>四十八街兄弟会 → <b>48 Street Brothers</b>（48 Jalan Pantai）</li>
       <li>Boring nose → 疑为 <b>Borenos Fried Chicken</b>（已在地图标注，属推断）</li>
       <li>悠悠奶茶 → 疑为本地连锁 <b>YOYO</b>（Plaza Juta / Lintas，市中心无店，时间紧可略过）</li>
@@ -798,57 +870,58 @@ const TIPS_HTML = `
 
 const PHOTO_HTML = `
 <div class="photo-lead"><b>拍照参考</b> · 小红书图片不复制进页面；点下面的搜索链接看原帖和图片（可能要登录）。每个机位给了多个入口。</div>
+<div class="photo-note"><b>富士滤镜：</b>如果你说的 NC 是 Classic Negative（经典负片）：适合街拍、阴天、老店，低饱和、阴影偏青；亚庇日落、海岛想拍橙粉/蓝绿，建议改用 Standard/Provia/Astia，或用 NC 后期。另两个滤镜叫什么、是富士机身还是 R7？发我我再补一份三滤镜使用表。R7 本身不能直接导入富士 NC，只能靠 Picture Style/后期模拟。</div>
 <div class="success-box">
-  <div class="success-kicker">HONG KONG · 維港限定</div>
+  <div class="success-kicker">HONG KONG · 维港限定</div>
   <h2>💰 成功人士三件套</h2>
-  <div class="success-slogan">背景一樣，錢途無量。<br>姿勢一樣，成功一半。<br>手一握，財氣報到。</div>
+  <div class="success-slogan">背景一样，钱途无量。<br>姿势一样，成功一半。<br>手一握，财气报到。</div>
   <div class="success-grid">
     <div class="success-card">
       <div class="success-no">①</div>
-      <h3>指定發財</h3>
-      <div class="success-star">鄭裕玲掌印</div>
-      <p>一陽指，指住維港：呢度、嗰度、全部都係我嘅。</p>
-      <div class="success-pose">動作：企欄杆前，食指向前指；眼神要似啱啱買起中環。</div>
-      <a href="${xhsSearch('鄭裕玲 掌印 打卡')}" target="_blank" rel="noopener">小紅書 · 指定發財 ↗</a>
+      <h3>指定发财</h3>
+      <div class="success-star">郑裕玲掌印</div>
+      <p>一阳指，指向维港：这里、那里，全都是我的。</p>
+      <div class="success-pose">动作：站在栏杆前，食指向前指；眼神要像刚买下中环。</div>
+      <a href="${xhsSearch('郑裕玲 掌印 打卡')}" target="_blank" rel="noopener">小红书 · 指定发财 ↗</a>
     </div>
     <div class="success-card">
       <div class="success-no">②</div>
-      <h3>握住財富</h3>
-      <div class="success-star">葉德嫻掌印</div>
-      <p>同葉德嫻掌印握個手，鏡頭低少少，拍埋隻手、個海。握住財富，唔好放。</p>
-      <div class="success-pose">動作：雙手交握／單手握住掌印；笑容含蓄啲，似啱啱收到股息。</div>
-      <a href="${xhsSearch('葉德嫻 掌印 打卡')}" target="_blank" rel="noopener">小紅書 · 握住財富 ↗</a>
+      <h3>握住财富</h3>
+      <div class="success-star">叶德娴掌印</div>
+      <p>和叶德娴掌印握个手，镜头低一点，把手、掌印和海面一起拍进去。握住财富，不要放。</p>
+      <div class="success-pose">动作：双手交握／单手握掌印；笑容含蓄一点，像刚收到股息。</div>
+      <a href="${xhsSearch('叶德娴 掌印 打卡')}" target="_blank" rel="noopener">小红书 · 握住财富 ↗</a>
     </div>
     <div class="success-card">
       <div class="success-no">③</div>
-      <h3>財向我來</h3>
-      <div class="success-star">張學友掌印</div>
-      <p>向維港招手：「過嚟啦，財運。」笑住拍，最緊要個樣夠招積。</p>
-      <div class="success-pose">動作：企掌印旁，單手揮手；連拍幾張，揀最招積嗰張。</div>
-      <a href="${xhsSearch('張學友 掌印 打卡')}" target="_blank" rel="noopener">小紅書 · 財向我來 ↗</a>
+      <h3>财向我来</h3>
+      <div class="success-star">张学友掌印</div>
+      <p>向维港招手：“过来吧，财运。”笑着拍，最重要够招积。</p>
+      <div class="success-pose">动作：站在掌印旁，单手挥手；连拍几张，选最招积那张。</div>
+      <a href="${xhsSearch('张学友 掌印 打卡')}" target="_blank" rel="noopener">小红书 · 财向我来 ↗</a>
     </div>
   </div>
   <div class="success-route">
-    <p><b>路線：</b>星光大道 K11 Musea 對出海旁；① 同 ③ 好近，② 要沿星光大道向東行約 400–500 米。</p>
-    <p><b>點去：</b>尖東站 J 出口／尖沙咀站 L6 出口，行去海旁。</p>
-    <p><b>時間：</b>影齊三張預 45–60 分鐘；D0 16:40 要回碼頭，想影就將海港城購物縮短到約 1.5 小時，或只影 ①＋③。</p>
+    <p><b>路线：</b>星光大道 K11 Musea 对出海旁；① 和 ③ 很近，② 要沿星光大道向东走约 400–500 米。</p>
+    <p><b>怎么去：</b>尖东站 J 出口／尖沙咀站 L6 出口，走到海边。</p>
+    <p><b>时间：</b>拍齐三张预留 45–60 分钟；D0 16:40 要回码头，想拍就把海港城购物缩短到约 1.5 小时，或只拍 ①+③。</p>
   </div>
   <div class="success-tips">
-    <p><b>港風拍法：</b>背景一致向維港；直幅 4:5；35–50mm；f/4–5.6；1/500；ISO 100–200。黃昏／藍調最出片；排隊先睇人哋點擺。</p>
-    <p><b>李嘉誠同款：</b>網民將李嘉誠嘅揮手、指點、握手三個動作，變成「成功人士三件套」；呢頁只做文字同連結，唔直接搬相。</p>
+    <p><b>港风拍法：</b>背景一致朝维港；竖幅 4:5；35–50mm；f/4–5.6；1/500；ISO 100–200。黄昏／蓝调最出片；排队先看别人怎么摆。</p>
+    <p><b>李嘉诚同款：</b>网民把李嘉诚的挥手、指点、握手三个动作，变成“成功人士三件套”；这页只做文字和链接，不直接搬图。</p>
   </div>
   <div class="success-links">
-    <b>李嘉誠同款高清原圖（公開原帖）：</b>
-    <a href="https://m.mafengwo.cn/mweng/wengdetailssr/weng?id=1813157786594759" target="_blank" rel="noopener">馬蜂窩原帖</a> ·
+    <b>李嘉诚同款高清原图（公开原帖）：</b>
+    <a href="https://m.mafengwo.cn/mweng/wengdetailssr/weng?id=1813157786594759" target="_blank" rel="noopener">马蜂窝原帖</a> ·
     <a href="http://live.16fan.com/info/613936.html" target="_blank" rel="noopener">16fan 原帖</a> ·
-    <a href="http://mp.weixin.qq.com/s?__biz=MzYzODA5OTE3Mw==&mid=2247485750&idx=1&sn=e5e86175433ed88d5fe8cf045b826e33" target="_blank" rel="noopener">公眾號圖文</a>
-    <br><b>掌印官方資料：</b>
-    <a href="https://www.avenueofstars.com.hk/en/ms-dodo-cheng-yu-ling/" target="_blank" rel="noopener">鄭裕玲</a> ·
-    <a href="https://www.avenueofstars.com.hk/en/ms-deanie-ip-tak-han/?id=71" target="_blank" rel="noopener">葉德嫻</a> ·
-    <a href="https://www.avenueofstars.com.hk/en/mr-jacky-cheung/" target="_blank" rel="noopener">張學友</a>
-    <br><b>掌印相片（Wikimedia，需按授權標示）：</b>
-    <a href="https://commons.wikimedia.org/wiki/File:Jacky_Cheung,_Avenue_of_Stars.JPG" target="_blank" rel="noopener">張學友掌印相</a> ·
-    <a href="https://commons.wikimedia.org/wiki/File:Avenue_of_Stars_(Deanie_Ip).jpg" target="_blank" rel="noopener">葉德嫻掌印相</a>
+    <a href="http://mp.weixin.qq.com/s?__biz=MzYzODA5OTE3Mw==&mid=2247485750&idx=1&sn=e5e86175433ed88d5fe8cf045b826e33" target="_blank" rel="noopener">公众号图文</a>
+    <br><b>掌印官方资料：</b>
+    <a href="https://www.avenueofstars.com.hk/en/ms-dodo-cheng-yu-ling/" target="_blank" rel="noopener">郑裕玲</a> ·
+    <a href="https://www.avenueofstars.com.hk/en/ms-deanie-ip-tak-han/?id=71" target="_blank" rel="noopener">叶德娴</a> ·
+    <a href="https://www.avenueofstars.com.hk/en/mr-jacky-cheung/" target="_blank" rel="noopener">张学友</a>
+    <br><b>掌印照片（Wikimedia，需按授权标示）：</b>
+    <a href="https://commons.wikimedia.org/wiki/File:Jacky_Cheung,_Avenue_of_Stars.JPG" target="_blank" rel="noopener">张学友掌印照</a> ·
+    <a href="https://commons.wikimedia.org/wiki/File:Avenue_of_Stars_(Deanie_Ip).jpg" target="_blank" rel="noopener">叶德娴掌印照</a>
   </div>
 </div>
 <div class="photo-cards">

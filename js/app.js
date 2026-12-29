@@ -8,7 +8,15 @@
   const FOOD_GROUPS = window.FOOD_GROUPS;
   const TIPS_HTML = window.TIPS_HTML;
 
-  let currentTab = 'hk';
+  let currentTab = 'eat';
+  let currentCity = 'kk';
+  let currentMode = 'free';
+
+  function setActiveTab(tab) {
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.tab === tab && b.classList.contains('mode-' + currentMode));
+    });
+  }
 
   function clearListActive() {
     document.querySelectorAll('.tl-card.active, .food-card.active').forEach(function (el) {
@@ -27,15 +35,22 @@
     const dot = document.getElementById('chipDot');
     const txt = document.getElementById('chip-text');
     if (!dot || !txt) return;
-    if (tab === 'food') {
+    const cityLabel = currentCity === 'hk' ? '香港' : '亚庇';
+    if (tab === 'eat') {
+      dot.style.background = '#f97316';
+      txt.textContent = '吃饭 · ' + cityLabel;
+    } else if (tab === 'shop') {
       dot.style.background = '#e0526b';
-      txt.textContent = '美食';
+      txt.textContent = '购物 · ' + cityLabel;
+    } else if (tab === 'photo') {
+      dot.style.background = '#be123c';
+      txt.textContent = '拍照 · ' + cityLabel;
+    } else if (tab === 'ai') {
+      dot.style.background = '#7c3aed';
+      txt.textContent = 'AI 旅行规划师';
     } else if (tab === 'weather') {
       dot.style.background = '#0ea5e9';
       txt.textContent = '天气';
-    } else if (tab === 'photo') {
-      dot.style.background = '#be123c';
-      txt.textContent = '拍照';
     } else if (tab === 'tips') {
       dot.style.background = '#334155';
       txt.textContent = '贴士';
@@ -99,12 +114,53 @@
     return html;
   }
 
+  function categoryHTML(cat, city) {
+    const label = cat === 'eat' ? '吃饭' : (cat === 'shop' ? '购物' : '拍照');
+    const cityLabel = city === 'hk' ? '香港' : '亚庇';
+    const ids = Object.keys(POIS).filter(function (id) {
+      const p = POIS[id];
+      const hk = p.lat > 20;
+      const cityOk = city === 'hk' ? hk : !hk;
+      const catOk = cat === 'eat' ? !!p.food : (cat === 'shop' ? !!p.shop : !!p.photo);
+      return cityOk && catOk;
+    });
+    ids.sort(function (a, b) {
+      const pa = POIS[a];
+      const pb = POIS[b];
+      function rank(p) {
+        if (p.sched && p.sched.indexOf('强烈推荐') === 0) return 0;
+        if (p.sched && p.sched.indexOf('D') === 0) return 1;
+        return 2;
+      }
+      if (cat === 'eat') return (rank(pa) - rank(pb)) || pa.name.localeCompare(pb.name, 'zh');
+      return pa.name.localeCompare(pb.name, 'zh');
+    });
+    let html = '<div class="category-head"><b>' + label + ' · ' + cityLabel + '</b><span>' + ids.length + ' 个点</span></div>' +
+      '<div class="category-hint">点卡片看地图气泡；地图上同色标记就是这一类的点，可自由选。</div>';
+    ids.forEach(function (id) {
+      const p = POIS[id];
+      const tag = cat === 'eat' ? (p.sched || p.role) : p.role;
+      const on = p.sched && (p.sched.indexOf('D') === 0 || p.sched.indexOf('强烈推荐') === 0);
+      html += '<button class="food-card" data-poi="' + id + '" type="button">' +
+        '<span class="food-ico">' + (p.emoji || (cat === 'photo' ? '📷' : (cat === 'shop' ? '🛍️' : '🍴'))) + '</span>' +
+        '<span class="body">' +
+          '<span class="top"><h3>' + p.name + '</h3><span class="sched ' + (on ? 'on' : '') + '">' + (tag || '') + '</span></span>' +
+          '<p><span class="rec">' + (p.tagline || '') + '</span>' + (p.price ? ' · ' + p.price : '') + '</p>' +
+        '</span></button>';
+    });
+    return html;
+  }
+
   function renderTab() {
     const content = document.getElementById('content');
     if (!content) return;
-    if (currentTab === 'food') content.innerHTML = foodHTML();
-    else if (currentTab === 'photo') content.innerHTML = window.PHOTO_HTML || '';
-    else if (currentTab === 'tips') content.innerHTML = TIPS_HTML;
+    if (currentTab === 'eat' || currentTab === 'shop') content.innerHTML = categoryHTML(currentTab, currentCity);
+    else if (currentTab === 'photo') {
+      content.innerHTML = categoryHTML('photo', currentCity) +
+        '<details class="tl-fold"><summary>相机参数 / 成功人士三件套</summary><div class="photo-guide">' + (window.PHOTO_HTML || '') + '</div></details>';
+    } else if (currentTab === 'ai') {
+      if (window.KKAI && window.KKAI.render) window.KKAI.render(currentCity, currentMode);
+    } else if (currentTab === 'tips') content.innerHTML = TIPS_HTML;
     else if (currentTab === 'weather') {
       content.innerHTML = '<div id="weather-panel"></div>';
       if (window.KKWeather) window.KKWeather.render();
@@ -123,6 +179,7 @@
 
   function initApp() {
     if (!window.L || !window.KKMap) return;
+    if (window.KKMap.setCity) window.KKMap.setCity(currentCity);
     window.KKMap.initMap();
     window.KKMap.syncMap(currentTab);
     if (window.KKWeather && window.KKWeather.initMapControl) window.KKWeather.initMapControl();
@@ -172,6 +229,51 @@
       });
     }
 
+    const modeSwitch = document.getElementById('mode-switch');
+    if (modeSwitch) {
+      modeSwitch.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-mode]');
+        if (!btn) return;
+        currentMode = btn.dataset.mode === 'route' ? 'route' : 'free';
+        modeSwitch.querySelectorAll('[data-mode]').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        const appEl = document.getElementById('app');
+        if (appEl) {
+          appEl.classList.toggle('mode-route', currentMode === 'route');
+          appEl.classList.toggle('mode-free', currentMode === 'free');
+        }
+        currentTab = currentMode === 'route' ? 'hk' : 'eat';
+        setActiveTab(currentTab);
+        renderTab();
+        if (window.KKMap) {
+          if (currentMode === 'free' && window.KKMap.setCity) window.KKMap.setCity(currentCity);
+          window.KKMap.syncMap(currentTab);
+        }
+        const panel = document.getElementById('panel');
+        if (panel) panel.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    const citySwitch = document.getElementById('city-switch');
+    if (citySwitch) {
+      citySwitch.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-city]');
+        if (!btn) return;
+        currentCity = btn.dataset.city === 'hk' ? 'hk' : 'kk';
+        citySwitch.querySelectorAll('[data-city]').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        renderTab();
+        if (window.KKMap) {
+          if (window.KKMap.setCity) window.KKMap.setCity(currentCity);
+          window.KKMap.syncMap(currentTab);
+        }
+        const panel = document.getElementById('panel');
+        if (panel) panel.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
     const content = document.getElementById('content');
     if (content) {
       content.addEventListener('click', function (e) {
@@ -184,7 +286,7 @@
           if (it && it.time) override = { time: it.time, dur: it.dur };
         } else {
           const p = POIS[id];
-          if (p && p.time && p.time !== '备选') override = { time: p.time, dur: p.dur };
+          if (p && p.time && p.time !== '备选' && p.time !== '可选') override = { time: p.time, dur: p.dur };
         }
         clearListActive();
         el.classList.add('active');
@@ -192,6 +294,33 @@
           window.KKMap.openPoi(id, override);
           window.KKMap.flyToPoi(id);
         }
+      });
+    }
+
+    const locateBtn = document.getElementById('locateBtn');
+    if (locateBtn) {
+      locateBtn.addEventListener('click', function () {
+        function toast(msg) {
+          if (window.KKMap && window.KKMap.showToast) window.KKMap.showToast(msg);
+        }
+        if (!navigator.geolocation) {
+          toast('这个浏览器不支持定位');
+          return;
+        }
+        if (window.isSecureContext === false) {
+          toast('定位需要 HTTPS 或 localhost；file:// 可能被浏览器拦截');
+          return;
+        }
+        toast('正在定位…');
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          if (window.KKMap && window.KKMap.showUserLocation) {
+            window.KKMap.showUserLocation(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 0);
+          }
+          toast('已定位到你（精度约 ' + Math.round(pos.coords.accuracy || 0) + ' 米）');
+        }, function (err) {
+          const code = err && err.code;
+          toast(code === 1 ? '定位被拒绝：请在浏览器地址栏允许位置权限' : (code === 2 ? '暂时拿不到位置（设备/GPS 不可用）' : '定位超时，请到室外或稍后再试'));
+        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
       });
     }
 

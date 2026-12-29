@@ -223,6 +223,28 @@
 }
 .pop-xhs a:hover { background: #ffe4e6; }
 
+.user-loc-wrap { background: transparent; border: 0; }
+.user-loc {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, .35), 0 2px 8px rgba(15, 23, 42, .3);
+  position: relative;
+}
+.user-loc span {
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 99, 235, .45);
+  animation: user-pulse 1.8s ease-out infinite;
+}
+@keyframes user-pulse {
+  0% { transform: scale(.55); opacity: .9; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
 /* 标记 */
 .leaflet-div-icon, .pin-wrap { background: transparent !important; border: 0 !important; }
 .pin {

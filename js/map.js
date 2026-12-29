@@ -14,12 +14,23 @@
   let providerControl = null;
   let baseLayers = {};
   let markers = {};
+  let userMarker = null;
+  let userCircle = null;
   let currentBase = Providers.DEFAULT_PROVIDER;
   let activeId = null;
   let fallbackDone = false;
   let googleTileErrors = 0;
   let googleTileLoaded = 0;
-  const state = { tab: 'd1' };
+  const state = { tab: 'eat', city: 'kk' };
+
+  function isHK(id) { return POIS[id].lat > 20; }
+  function cityMatch(id) { return state.city === 'hk' ? isHK(id) : !isHK(id); }
+  function categoryMatch(id, tab) {
+    if (tab === 'eat') return !!POIS[id].food;
+    if (tab === 'shop') return !!POIS[id].shop;
+    if (tab === 'photo') return !!POIS[id].photo;
+    return false;
+  }
 
   function makeIcon(badge, color) {
     return L.divIcon({
@@ -33,19 +44,26 @@
   }
 
   function colorFor(poi, tab) {
+    if (tab === 'eat') return '#f97316';
+    if (tab === 'shop') return '#e0526b';
+    if (tab === 'photo') return poi.success ? '#b45309' : '#be123c';
+    if (poi.foodSpot) return '#e0526b';
     if (poi.success) return '#b45309';
     if (poi.photo) return '#be123c';
     if (tab === 'food') return '#e0526b';
-    if (tab === 'tips' || tab === 'weather' || tab === 'photo') return poi.closed ? '#ef4444' : (poi.base ? '#334155' : '#8b97a8');
+    if (tab === 'tips' || tab === 'weather' || tab === 'ai') return poi.closed ? '#ef4444' : (poi.base ? '#334155' : '#8b97a8');
     return DAYS[tab] ? DAYS[tab].color : '#334155';
   }
 
   function kickerFor(poi, tab) {
     let prefix;
-    if (tab === 'food') prefix = '美食雷达';
+    if (tab === 'eat') prefix = '吃饭';
+    else if (tab === 'shop') prefix = '购物';
+    else if (tab === 'photo') prefix = '拍照';
+    else if (tab === 'food') prefix = '美食雷达';
     else if (tab === 'tips') prefix = '贴士';
     else if (tab === 'weather') prefix = '天气';
-    else if (tab === 'photo') prefix = '拍照';
+    else if (tab === 'ai') prefix = 'AI 规划';
     else prefix = DAYS[tab] ? DAYS[tab].label : '行程';
     return prefix + ' · ' + (poi.role || '信息');
   }
@@ -63,17 +81,24 @@
   }
 
   function idsForTab(tab) {
+    if (tab === 'eat' || tab === 'shop' || tab === 'photo') {
+      return Object.keys(POIS).filter(function (id) { return cityMatch(id) && categoryMatch(id, tab); });
+    }
     if (tab === 'food') return Object.keys(POIS).filter(function (id) { return POIS[id].food; });
-    if (tab === 'tips' || tab === 'weather' || tab === 'photo') return Object.keys(POIS).filter(function (id) { return POIS[id].base || POIS[id].backup; });
+    if (tab === 'tips' || tab === 'weather' || tab === 'ai') return Object.keys(POIS).filter(function (id) { return POIS[id].base || POIS[id].backup; });
     const ids = new Set(DAYS[tab].route.slice());
     DAYS[tab].items.forEach(function (it) { if (it.poi) ids.add(it.poi); });
     (DAYS[tab].photoSpots || []).forEach(function (id) { ids.add(id); });
+    (DAYS[tab].foodSpots || []).forEach(function (id) { ids.add(id); });
     return Array.from(ids);
   }
 
   function badgeFor(poi, tab) {
+    if (tab === 'eat') return '吃';
+    if (tab === 'shop') return '购';
+    if (tab === 'photo') return poi.success ? (poi.badge || '拍') : '拍';
     if (tab === 'food') return '吃';
-    if (tab === 'tips' || tab === 'weather' || tab === 'photo') {
+    if (tab === 'tips' || tab === 'weather' || tab === 'ai') {
       if (poi.id === 'hotel') return '宿';
       if (poi.id === 'airport') return '机';
       if (poi.id === 'southjetty') return '船';
@@ -86,14 +111,17 @@
 
   function boundsForTab(tab) {
     let ids;
-    if (tab === 'food') {
+    if (tab === 'eat' || tab === 'shop' || tab === 'photo') {
+      ids = idsForTab(tab);
+    } else if (tab === 'food') {
       ids = Object.keys(POIS).filter(function (id) { return POIS[id].food && POIS[id].inCity !== false; });
-    } else if (tab === 'tips' || tab === 'weather' || tab === 'photo') {
+    } else if (tab === 'tips' || tab === 'weather' || tab === 'ai') {
       ids = Object.keys(POIS).filter(function (id) { return POIS[id].base || POIS[id].backup; });
     } else {
       const set = new Set(DAYS[tab].route.slice());
       DAYS[tab].items.forEach(function (it) { if (it.poi) set.add(it.poi); });
-    (DAYS[tab].photoSpots || []).forEach(function (id) { set.add(id); });
+      (DAYS[tab].photoSpots || []).forEach(function (id) { set.add(id); });
+      (DAYS[tab].foodSpots || []).forEach(function (id) { set.add(id); });
       if (tab !== 'hk') set.add('hotel');
       ids = Array.from(set);
     }
@@ -144,6 +172,32 @@
     if (id && markers[id] && markers[id].getElement()) {
       markers[id].getElement().classList.add('active');
     }
+  }
+
+  function showUserLocation(lat, lng, accuracy) {
+    if (!map) return;
+    if (userMarker) map.removeLayer(userMarker);
+    if (userCircle) map.removeLayer(userCircle);
+    const icon = L.divIcon({
+      className: 'user-loc-wrap',
+      html: '<div class="user-loc"><span></span></div>',
+      iconSize: [22, 22],
+      iconAnchor: [11, 11],
+      popupAnchor: [0, -14]
+    });
+    userMarker = L.marker([lat, lng], { icon: icon, title: '你在这里' }).addTo(map);
+    userMarker.bindPopup('<b>你在这里</b><br>精度约 ' + Math.round(accuracy || 0) + ' 米');
+    if (accuracy > 0) {
+      userCircle = L.circle([lat, lng], {
+        radius: accuracy,
+        color: '#2563eb',
+        weight: 1,
+        opacity: .45,
+        fillColor: '#3b82f6',
+        fillOpacity: .08
+      }).addTo(map);
+    }
+    map.flyTo([lat, lng], Math.max(map.getZoom(), 15), { duration: 0.5 });
   }
 
   function showToast(message) {
@@ -294,6 +348,10 @@
     map.flyTo([poi.lat, poi.lng], Math.max(map.getZoom(), 15), { duration: 0.65 });
   }
 
+  function setCity(city) {
+    state.city = city === 'hk' ? 'hk' : 'kk';
+  }
+
   function syncMap(tab) {
     if (!map) return;
     state.tab = tab;
@@ -341,6 +399,8 @@
   window.KKMap = {
     initMap: initMap,
     syncMap: syncMap,
+    setCity: setCity,
+    showUserLocation: showUserLocation,
     fitCurrent: fitCurrent,
     openPoi: openPoi,
     flyToPoi: flyToPoi,
